@@ -31,7 +31,7 @@
  *
  */
 
-#include "iemguts.h"
+#include "m_pd.h"
 
 #include "g_canvas.h"
 #include "m_imp.h"
@@ -641,8 +641,10 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
 void patcherize_setup(void)
 {
   if(NULL==canvas_class)return;
-  iemguts_boilerplate("patcherize - turn objects into a subpatch", 0);
+  //iemguts_boilerplate("patcherize - turn objects into a subpatch", 0);
+  post("patcherize - turn objects into a subpatch");
 
   if(NULL==zgetfn(&canvas_class, gensym("patcherize")))
     class_addmethod(canvas_class, (t_method)canvas_patcherize, gensym("patcherize"), A_DEFSYM, 0);
+
 }

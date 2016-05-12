@@ -67,7 +67,7 @@ namespace eval ::iemguts::patcherize:: {
 
         # attempt to load the 'patcherize' library from iemguts
         # (that does all the work)
-        pdsend "pd-_float_template declare -lib iemguts/patcherize -stdlib iemguts/patcherize -lib patcherize -stdlib patcherize"
+        pdsend "pd-_float_template declare -lib patcherize-plugin/patcherize -stdlib patcherize-plugin/patcherize -lib patcherize -stdlib patcherize"
 
         pdtk_post "loaded iemguts::patcherize-plugin\n"
     }
