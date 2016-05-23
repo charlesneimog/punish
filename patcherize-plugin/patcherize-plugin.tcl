@@ -46,15 +46,17 @@ namespace eval ::iem::punish::patcherize:: {
         set mymenu .menubar.edit
         if {$::windowingsystem eq "aqua"} {
             set inserthere 8
-            #set accelerator "$accelerator+Shift"
+            set accelerator "$accelerator+Shift"
         } else {
             set inserthere 8
-            #set accelerator "Shift+$accelerator"
+            set accelerator "Shift+$accelerator"
         }
+        set accelerator "$accelerator+P"
+
         $mymenu insert $inserthere command \
             -label $::iem::punish::patcherize::label_sub \
             -state disabled \
-            -accelerator "$accelerator+P" \
+            -accelerator "$accelerator" \
             -command { menu_send $::focused_window patcherize }
         $mymenu insert [incr inserthere] command \
             -label $::iem::punish::patcherize::label_abs \
