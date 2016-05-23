@@ -7,15 +7,15 @@ package require pdwindow 0.1
 if [catch {
     package require msgcat
     ::msgcat::mcload po
-}] { puts "iemguts::patcherize: i18n failed" }
+}] { puts "iem::punish::patcherize: i18n failed" }
 
-namespace eval ::iemguts::patcherize:: {
+namespace eval ::iem::punish::patcherize:: {
     variable label_sub
     variable label_abs
     proc focus {winid state} {
         set menustate [expr $state?"normal":"disabled"]
-        .menubar.edit entryconfigure "$::iemguts::patcherize::label_sub" -state $menustate
-        .menubar.edit entryconfigure "$::iemguts::patcherize::label_abs" -state $menustate
+        .menubar.edit entryconfigure "$::iem::punish::patcherize::label_sub" -state $menustate
+        .menubar.edit entryconfigure "$::iem::punish::patcherize::label_abs" -state $menustate
     }
     ## helper function to pick a filename for saving
     # (why isn't there something like this in Pd-GUI?)
@@ -33,15 +33,15 @@ namespace eval ::iemguts::patcherize:: {
     }
 
     proc patcherize2file {winid} {
-	set filename [::iemguts::patcherize::savepanel "" "" ".pd" [list [list [_ "Pd Files"]          {.pd}  ]]]
+	set filename [::iem::punish::patcherize::savepanel "" "" ".pd" [list [list [_ "Pd Files"]          {.pd}  ]]]
 	if { $filename != "" } {
 	    menu_send $::focused_window "patcherize [enquote_path $filename]"
 	}
     }
     proc register {} {
         # create an entry for our "print2svg" in the "file" menu
-        set ::iemguts::patcherize::label_sub [_ "SubPatcherize Selection"]
-        set ::iemguts::patcherize::label_abs [_ "Patcherize Selection..."]
+        set ::iem::punish::patcherize::label_sub [_ "SubPatcherize Selection"]
+        set ::iem::punish::patcherize::label_abs [_ "Patcherize Selection..."]
         set accelerator $::pd_menus::accelerator
         set mymenu .menubar.edit
         if {$::windowingsystem eq "aqua"} {
@@ -52,26 +52,26 @@ namespace eval ::iemguts::patcherize:: {
             #set accelerator "Shift+$accelerator"
         }
         $mymenu insert $inserthere command \
-            -label $::iemguts::patcherize::label_sub \
+            -label $::iem::punish::patcherize::label_sub \
             -state disabled \
             -accelerator "$accelerator+P" \
             -command { menu_send $::focused_window patcherize }
         $mymenu insert [incr inserthere] command \
-            -label $::iemguts::patcherize::label_abs \
+            -label $::iem::punish::patcherize::label_abs \
             -state disabled \
-            -command { ::iemguts::patcherize::patcherize2file $::focused_window }
+            -command { ::iem::punish::patcherize::patcherize2file $::focused_window }
 
         bind all <$::modifier-Key-P> {menu_send %W patcherize}
-        bind PatchWindow <FocusIn> "+::iemguts::patcherize::focus %W 1"
-        bind PdWindow    <FocusIn> "+::iemguts::patcherize::focus %W 0"
+        bind PatchWindow <FocusIn> "+::iem::punish::patcherize::focus %W 1"
+        bind PdWindow    <FocusIn> "+::iem::punish::patcherize::focus %W 0"
 
-        # attempt to load the 'patcherize' library from iemguts
+        # attempt to load the 'patcherize' library from iem::punish
         # (that does all the work)
         pdsend "pd-_float_template declare -lib patcherize-plugin/patcherize -stdlib patcherize-plugin/patcherize -lib patcherize -stdlib patcherize"
 
-        pdtk_post "loaded iemguts::patcherize-plugin\n"
+        pdtk_post "loaded iem::punish::patcherize-plugin\n"
     }
 }
 
 
-::iemguts::patcherize::register
+::iem::punish::patcherize::register
