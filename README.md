@@ -5,7 +5,7 @@ a collection of hacks for the Pd User Interface
 
 # Contents
 
-## patcherize
+## [patcherize](patcherize-plugin)
 turn selected objects into a subpatch (or abstraction)
 
 # LICENSE
