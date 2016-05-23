@@ -13,7 +13,8 @@ class.sources = patcherize.c
 
 datafiles = \
 $(wildcard *-help.pd) \
-LICENSE.md
+patcherize-plugin.tcl \
+README.md LICENSE.md
 
 datadirs =  
 
