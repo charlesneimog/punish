@@ -48,6 +48,27 @@ E.g.
     ~/.local/lib/pd/extra/patcherize-plugin/patcherize.pd_linux
     ~/.local/lib/pd/extra/patcherize-plugin/patcherize-plugin.tcl
 
+# BUGS
+
+## Pd crashes when clicking on a patcherized msgbox
+Yes.
+Patcherization does not re-instantiate any object (or msgbox).
+Instead it just "moves" the selection to the new window, basically leaving
+the object unaware that it's context has changed.
+
+When clicking on the 'msgbox', the "flashing effect" will try to talk to the
+wrong window, resulting in a crash.
+
+This could be fixed by doing a Cut-n-Paste instead of sleekily migrating the
+objects, but this would result in objects losing their inner state (not a
+problem for a msgbox, that doesn't have any hidden inner state)
+
+## GUI objects do not respond after being patcherized
+See above: the reason for this behaviour is the same (albeit less drastic) than
+the crashing msgbox.
+Unfortunately, generic GUI objects might (and most probably) will have a hidden
+inner state - which is the reason why i would rather not go the safe Cut-n-Paste
+route.
 
 # AUTHORS
 
