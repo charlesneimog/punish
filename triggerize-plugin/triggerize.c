@@ -23,20 +23,15 @@
 
 static int glist_suspend_editor(t_glist*glist) {
   int wanteditor = (NULL != glist->gl_editor);
-  MARK();
   canvas_destroy_editor(glist);
-  MARK();
   return wanteditor;
 }
 
 static void glist_resume_editor(t_glist*glist, int wanteditor) {
-  MARK();
   if(wanteditor) {
     canvas_create_editor(glist);
   }
-  MARK();
   glist_redraw(glist);
-  MARK();
 }
 t_gobj*glist_getlast(t_glist*cnv) {
   t_gobj*result=NULL;
@@ -55,9 +50,6 @@ static int triggerize_line(t_glist*x) {
   s__X.s_thing = &x->gl_pd;
   s__N.s_thing = &pd_canvasmaker;
 
-  MARK();
-  post("x: %p", x);
-  post("editor: %p", x->gl_editor);
   if(!ed->e_selectedline)
     return 0;
   src_obj=ed->e_selectline_index1;
@@ -115,12 +107,10 @@ static void canvas_do_triggerize(t_glist*cnv) {
    * selected [trigger]: if no fan-outs, add left-most "a" outlet
    * selected objects: remove fan-outs
    */
-  MARK();
   if(triggerize_line(cnv))return;
 }
 static void canvas_triggerize(t_glist*cnv) {
   int dspstate, editFrom=0;
-  post("triggerize %p", cnv);
   if(NULL == cnv)return;
 
   /* suspend system */
@@ -142,5 +132,4 @@ void triggerize_setup(void)
 
   if(NULL==zgetfn(&canvas_class, gensym("triggerize")))
     class_addmethod(canvas_class, (t_method)canvas_triggerize, gensym("triggerize"), 0);
-
 }
