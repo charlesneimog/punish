@@ -257,11 +257,11 @@ static void canvas_triggerize(t_glist*cnv) {
 
   /* suspend system */
   dspstate = canvas_suspend_dsp();
-  //  editFrom=glist_suspend_editor(cnv);
 
   canvas_do_triggerize(cnv);
 
   /* restore state */
+  //editFrom=glist_suspend_editor(cnv);
   glist_resume_editor(cnv, editFrom);
   canvas_redraw(cnv);
   canvas_resume_dsp(dspstate);
