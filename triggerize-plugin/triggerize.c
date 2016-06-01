@@ -246,7 +246,7 @@ static void canvas_do_triggerize(t_glist*cnv) {
    */
   if(triggerize_line(cnv))return;
   if(triggerize_fanouts(cnv))return;
-  post("triggerize rest");
+  if(triggerize_triggers(cnv))return;
 }
 static void canvas_triggerize(t_glist*cnv) {
   int dspstate, editFrom=0;
