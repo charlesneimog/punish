@@ -50,6 +50,70 @@ static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
   return(glist_getlast(x));
 }
 /* ------------------------- triggerize ---------------------------- */
+
+static int triggerize_fanout(t_glist*x, t_object*obj) {
+  int obj_nout=obj_noutlets(obj);
+  int nout;
+  int posX=obj->te_xpix-10;
+  int posY=obj->te_ypix+20;
+  t_binbuf*b=binbuf_new();
+  int didit=0;
+  for(nout=0; nout<obj_nout; nout++) {
+    t_outlet*out=0;
+    t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+    int count=0;
+    if(obj_issignaloutlet(obj, nout))
+      continue;
+    while(conn) {
+      int which;
+      t_object*dest=0;
+      t_inlet *in =0;
+      conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+      count++;
+    }
+    if(count) {
+      /* fan out */
+      int i;
+      t_object*stub=0;
+
+      binbuf_clear(b);
+      binbuf_addv(b, "ssiis", gensym("#X"), gensym("obj"), posX, posY, gensym("t"));
+      for(i=0; i<count; i++) {
+	binbuf_addv(b, "s", gensym("a"));
+      }
+      binbuf_addsemi(b);
+      stub=triggerize_createobj(x, b);
+      conn=obj_starttraverseoutlet(obj, &out, nout);
+      i=0;
+      while(conn) {
+	int which;
+	t_object*dest=0;
+	t_inlet *in =0;
+	conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+	obj_disconnect(obj, nout, dest, which);
+	obj_connect(stub, i, dest, which);
+	i++;
+      }
+      obj_connect(obj, nout, stub, 0);
+      didit++;
+    }
+  }
+  binbuf_free(b);
+  return didit;
+}
+static int triggerize_fanouts(t_glist*cnv) {
+  t_gobj*gobj = NULL, *last=NULL;
+  int count=0;
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    if(glist_isselected(cnv, gobj)) {
+      t_object*obj=pd_checkobject(&gobj->g_pd);
+      if(obj && triggerize_fanout(cnv, obj))
+	count++;
+    }
+  }
+  return count;
+}
+
 static int triggerize_line(t_glist*x) {
   t_editor*ed=x->gl_editor;
   int src_obj, src_out, dst_obj ,dst_in;
