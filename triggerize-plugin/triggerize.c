@@ -95,6 +95,7 @@ static int triggerize_fanout(t_glist*x, t_object*obj) {
 	i++;
       }
       obj_connect(obj, nout, stub, 0);
+      glist_select(x, stub);
       didit++;
     }
   }
@@ -157,6 +158,7 @@ static int triggerize_line(t_glist*x) {
   obj_disconnect(src, src_out, dst, dst_in);
   obj_connect(src, src_out, stub, 0);
   obj_connect(stub, 0, dst, dst_in);
+  glist_select(x, stub);
 
   return 1;
  bad:
@@ -216,6 +218,7 @@ static int triggerize_trigger(t_glist*cnv, t_object*obj) {
   binbuf_free(b);
   dereconnect(cnv, obj, stub);
   glist_delete(cnv,obj);
+  glist_select(cnv, stub);
   return 1;
 }
 static int triggerize_triggers(t_glist*cnv) {
