@@ -71,7 +71,7 @@ static int triggerize_fanout(t_glist*x, t_object*obj) {
       conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
       count++;
     }
-    if(count) {
+    if(count>1) {
       /* fan out */
       int i;
       t_object*stub=0;
