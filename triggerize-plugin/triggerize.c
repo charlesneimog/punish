@@ -38,6 +38,17 @@ t_gobj*glist_getlast(t_glist*cnv) {
   for(result=cnv->gl_list; result->g_next;) result=result->g_next;
   return result;
 }
+static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
+  t_pd *boundx = s__X.s_thing, *boundn = s__N.s_thing;
+  s__X.s_thing = &x->gl_pd;
+  s__N.s_thing = &pd_canvasmaker;
+
+  binbuf_eval(b, 0, 0, 0);
+
+  s__X.s_thing = boundx;
+  s__N.s_thing = boundn;
+  return(glist_getlast(x));
+}
 /* ------------------------- triggerize ---------------------------- */
 static int triggerize_line(t_glist*x) {
   t_editor*ed=x->gl_editor;
@@ -46,9 +57,6 @@ static int triggerize_line(t_glist*x) {
   t_binbuf*b=0;
   int posx=100, posy=100;
   t_object*stub=0;
-  t_pd *boundx = s__X.s_thing, *boundn = s__N.s_thing;
-  s__X.s_thing = &x->gl_pd;
-  s__N.s_thing = &pd_canvasmaker;
 
   if(!ed->e_selectedline)
     return 0;
@@ -72,8 +80,6 @@ static int triggerize_line(t_glist*x) {
     }
   }
 
-
-
   b=binbuf_new();
   binbuf_addv(b,"ssii", gensym("#X"), gensym("obj"), posx, posy);
   if(obj_issignaloutlet(src, src_out))
@@ -81,17 +87,12 @@ static int triggerize_line(t_glist*x) {
   else
     binbuf_addv(b,"ss", gensym("t"), gensym("a"));
   binbuf_addsemi(b);
-  binbuf_eval(b, 0, 0, 0);
+  stub=triggerize_createobj(x, b);
   binbuf_free(b);b=0;
-
-  stub=glist_getlast(x);
 
   obj_disconnect(src, src_out, dst, dst_in);
   obj_connect(src, src_out, stub, 0);
   obj_connect(stub, 0, dst, dst_in);
-
-  s__X.s_thing = boundx;
-  s__N.s_thing = boundn;
 
   return 1;
  bad:
