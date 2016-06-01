@@ -91,7 +91,7 @@ static int triggerize_fanout(t_glist*x, t_object*obj) {
 	t_inlet *in =0;
 	conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
 	obj_disconnect(obj, nout, dest, which);
-	obj_connect(stub, i, dest, which);
+	obj_connect(stub, count-i-1, dest, which);
 	i++;
       }
       obj_connect(obj, nout, stub, 0);
