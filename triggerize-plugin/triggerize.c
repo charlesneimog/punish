@@ -218,7 +218,7 @@ static int triggerize_trigger(t_glist*cnv, t_object*obj) {
   binbuf_free(b);
   dereconnect(cnv, obj, stub);
   glist_delete(cnv,obj);
-  glist_select(cnv, stub);
+  //glist_select(cnv, stub);
   return 1;
 }
 static int triggerize_triggers(t_glist*cnv) {
