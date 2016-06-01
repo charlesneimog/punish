@@ -173,6 +173,8 @@ static void canvas_do_triggerize(t_glist*cnv) {
    * selected objects: remove fan-outs
    */
   if(triggerize_line(cnv))return;
+  if(triggerize_fanouts(cnv))return;
+  post("triggerize rest");
 }
 static void canvas_triggerize(t_glist*cnv) {
   int dspstate, editFrom=0;
