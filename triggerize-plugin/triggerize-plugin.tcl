@@ -43,10 +43,10 @@ namespace eval ::iem::punish::triggerize:: {
         set mymenu .menubar.edit
         if {$::windowingsystem eq "aqua"} {
             set inserthere 8
-            set accelerator "$accelerator+Shift"
+            set accelerator "$accelerator"
         } else {
             set inserthere 8
-            set accelerator "Shift+$accelerator"
+            set accelerator "$accelerator"
         }
         set accelerator "$accelerator+T"
 
@@ -56,7 +56,7 @@ namespace eval ::iem::punish::triggerize:: {
             -accelerator "$accelerator" \
             -command { menu_send $::focused_window triggerize }
 
-        bind all <$::modifier-Key-P> {menu_send %W triggerize}
+        bind all <$::modifier-Key-t> {menu_send %W triggerize}
         bind PatchWindow <FocusIn> "+::iem::punish::triggerize::focus %W 1"
         bind PdWindow    <FocusIn> "+::iem::punish::triggerize::focus %W 0"
 
