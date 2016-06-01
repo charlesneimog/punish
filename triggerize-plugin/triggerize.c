@@ -162,6 +162,78 @@ static int triggerize_line(t_glist*x) {
  bad:
   return 0;
 }
+static void dereconnect(t_glist*cnv, t_object*org, t_object*replace) {
+  t_gobj*gobj;
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    t_object*obj=pd_checkobject(&gobj->g_pd);
+    int obj_nout=0;
+    int nout;
+    if(!obj)continue;
+    obj_nout=obj_noutlets(obj);
+    for(nout=0; nout<obj_nout; nout++) {
+      t_outlet*out=0;
+      t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+      int count=0;
+      while(conn) {
+	int which;
+	t_object*dest=0;
+	t_inlet *in =0;
+	conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+	if(dest!=org)
+	  continue;
+	obj_disconnect(obj, nout, dest, which);
+	obj_connect(obj, nout, replace, which);
+      }
+    }
+  }
+}
+static int triggerize_trigger(t_glist*cnv, t_object*obj) {
+  /* insert a first "a" outlet into the trigger */
+  t_binbuf*b=binbuf_new();
+  int argc=binbuf_getnatom(obj->te_binbuf);
+  t_atom*argv=binbuf_getvec(obj->te_binbuf);
+  t_object*stub=0;
+  int obj_nout=obj_noutlets(obj);
+  int nout;
+
+  binbuf_addv(b, "ssii", gensym("#X"), gensym("obj"), obj->te_xpix, obj->te_ypix);
+  binbuf_add(b, 1, argv);
+  binbuf_addv(b, "s", gensym("a"));
+  binbuf_add(b, argc-1, argv+1);
+  stub=triggerize_createobj(cnv, b);
+  for(nout=0; nout<obj_nout; nout++) {
+    t_outlet*out=0;
+    t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+    while(conn) {
+      int which;
+      t_object*dest=0;
+      t_inlet *in =0;
+      conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+      obj_disconnect(obj, nout, dest, which);
+      obj_connect(stub, nout+1, dest, which);
+    }
+  }
+  binbuf_free(b);
+  dereconnect(cnv, obj, stub);
+  glist_delete(cnv,obj);
+  return 1;
+}
+static int triggerize_triggers(t_glist*cnv) {
+  t_gobj*gobj = NULL, *last=NULL;
+  const t_symbol*s_trigger=gensym("trigger");
+  int count=0;
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    if(glist_isselected(cnv, gobj)) {
+      t_object*obj=pd_checkobject(&gobj->g_pd);
+      if(obj) {
+	const t_symbol*c_name=obj->te_g.g_pd->c_name;
+	if((s_trigger == c_name)&&triggerize_trigger(cnv, obj))
+	  count++;
+      }
+    }
+  }
+  return count;
+}
 
 static void canvas_do_triggerize(t_glist*cnv) {
   /*
