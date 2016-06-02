@@ -15,6 +15,11 @@ There are known crasher bugs.
 ## [patcherize](patcherize-plugin)
 turn selected objects into a subpatch (or abstraction)
 
+## [triggerize](triggerize-plugin)
+- replace fan-outs with [trigger]s
+- expand [trigger] to the *left*
+- insert [trigger] into wires
+
 # LICENSE
 
 each hack comes with its own license
