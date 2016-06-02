@@ -50,8 +50,10 @@ static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
   return(glist_getlast(x));
 }
 /* ------------------------- triggerize ---------------------------- */
-
-static int triggerize_fanout(t_glist*x, t_object*obj) {
+static void triggerize_fanout_inplace(t_glist*x, t_object*obj) {
+  /* avoid fanouts in [t] objects by adding additional outlets */
+}
+static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace) {
   int obj_nout=obj_noutlets(obj);
   int nout;
   int posX=obj->te_xpix-10;
@@ -73,44 +75,45 @@ static int triggerize_fanout(t_glist*x, t_object*obj) {
     }
     if(count>1) {
       /* fan out */
-      int i;
-      t_object*stub=0;
-
-      binbuf_clear(b);
-      binbuf_addv(b, "ssiis", gensym("#X"), gensym("obj"), posX, posY, gensym("t"));
-      for(i=0; i<count; i++) {
-	binbuf_addv(b, "s", gensym("a"));
+      if(fanout_trigger_inplace) {
+      } else {
+	int i;
+	t_object*stub=0;
+	binbuf_clear(b);
+	binbuf_addv(b, "ssiis", gensym("#X"), gensym("obj"), posX, posY, gensym("t"));
+	for(i=0; i<count; i++) {
+	  binbuf_addv(b, "s", gensym("a"));
+	}
+	binbuf_addsemi(b);
+	stub=triggerize_createobj(x, b);
+	conn=obj_starttraverseoutlet(obj, &out, nout);
+	i=0;
+	while(conn) {
+	  int which;
+	  t_object*dest=0;
+	  t_inlet *in =0;
+	  conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+	  obj_disconnect(obj, nout, dest, which);
+	  obj_connect(stub, count-i-1, dest, which);
+	  i++;
+	}
+	obj_connect(obj, nout, stub, 0);
+	glist_select(x, stub);
+	didit++;
       }
-      binbuf_addsemi(b);
-      stub=triggerize_createobj(x, b);
-      conn=obj_starttraverseoutlet(obj, &out, nout);
-      i=0;
-      while(conn) {
-	int which;
-	t_object*dest=0;
-	t_inlet *in =0;
-	conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
-	obj_disconnect(obj, nout, dest, which);
-	obj_connect(stub, count-i-1, dest, which);
-	i++;
-      }
-      obj_connect(obj, nout, stub, 0);
-      glist_select(x, stub);
-      didit++;
     }
   }
   binbuf_free(b);
   return didit;
 }
-static int triggerize_fanouts(t_glist*cnv) {
+static int triggerize_fanouts(t_glist*cnv, int fanout_trigger_inplace) {
   t_gobj*gobj = NULL, *last=NULL;
   int count=0;
+  const t_symbol*s_trigger=gensym("trigger");
   for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    if(glist_isselected(cnv, gobj)) {
-      t_object*obj=pd_checkobject(&gobj->g_pd);
-      if(obj && triggerize_fanout(cnv, obj))
-	count++;
-    }
+    t_object*obj=pd_checkobject(&gobj->g_pd);
+    if(obj && glist_isselected(cnv, gobj) && triggerize_fanout(cnv, obj, fanout_trigger_inplace))
+      count++;
   }
   return count;
 }
@@ -258,7 +261,7 @@ static void canvas_do_triggerize(t_glist*cnv) {
    * selected objects: remove fan-outs
    */
   if(triggerize_line(cnv))return;
-  if(triggerize_fanouts(cnv))return;
+  if(triggerize_fanouts(cnv, 0))return;
   if(triggerize_triggers(cnv, 1))return;
 }
 static void canvas_triggerize(t_glist*cnv) {
