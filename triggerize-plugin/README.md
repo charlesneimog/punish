@@ -6,33 +6,36 @@ triggerize
   - when selecting a [trigger]: insert "a" at the beginning
 
 # Usage
-### inserting triggers
-- Select a single (msg) connection
-- Press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>t</kbd>
-- the connection will be replaced by a (connected) `[t a]` object
-
-### inserting nop~ for signals
-- Select a single signal connection
-- Press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>t</kbd>
-- the connection will be replaced by a (connected) `[pd nop~]` object
 
 ### removing fan-outs
 - Select objects with fan-outs
-- Press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>t</kbd>
+- Press <kbd>Control</kbd>+<kbd>t</kbd>
 - the (msg) fan-outs will be replaced by (connected) [t a a] objects
 
 ### removing all fan-outs
-- Select nothing
-- Press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>t</kbd>
+- Select All objects (<kbd>Control</kbd>-<kbd>a</kbd>)
+- Press <kbd>Control</kbd>+<kbd>t</kbd>
 - all fan-outs will be replaced by (connected) [t a a] objects
 
 ### adding new left-hand outlet to [trigger]
 - Select a [trigger] object
-- Press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>t</kbd>
+- Press <kbd>Control</kbd>+<kbd>t</kbd>
 - a new (unconnected) left-most outlet of type "a" will be created.
+
+### inserting triggers
+- Select a single (msg) connection
+- Press <kbd>Control</kbd>+<kbd>t</kbd>
+- the connection will be replaced by a (connected) `[t a]` object
+
+### inserting nop~ for signals
+- Select a single signal connection
+- Press <kbd>Control</kbd>+<kbd>t</kbd>
+- the connection will be replaced by a (connected) `[pd nop~]` object
 
 You can also use the menu:
 - `Edit` -> `Triggerize`
+
+OSX users should use <kbd>Cmd</kbd> instead of <kbd>Control</kbd>
 
 # Installation
 
@@ -62,7 +65,7 @@ E.g.
 
 # BUGS
 
-## no functionality
+## none known
 TODO
 
 # AUTHORS
