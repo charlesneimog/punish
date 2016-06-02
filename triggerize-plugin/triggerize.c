@@ -52,8 +52,10 @@ static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
 /* ------------------------- triggerize ---------------------------- */
 static void triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   /* avoid fanouts in [t] objects by adding additional outlets */
+  error("replacing [trigger]-fanouts inplace not yet implemented!");
 }
 static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace) {
+  const t_symbol*s_trigger=gensym("trigger");
   int obj_nout=obj_noutlets(obj);
   int nout;
   int posX=obj->te_xpix-10;
@@ -75,7 +77,8 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
     }
     if(count>1) {
       /* fan out */
-      if(fanout_trigger_inplace) {
+      if(fanout_trigger_inplace && (s_trigger == obj->te_g.g_pd->c_name)) {
+        triggerize_fanout_inplace(x, obj);
       } else {
         int i;
         t_object*stub=0;
@@ -99,8 +102,8 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
         }
         obj_connect(obj, nout, stub, 0);
         glist_select(x, stub);
-        didit++;
       }
+      didit++;
     }
   }
   binbuf_free(b);
@@ -109,7 +112,6 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
 static int triggerize_fanouts(t_glist*cnv, int fanout_trigger_inplace) {
   t_gobj*gobj = NULL, *last=NULL;
   int count=0;
-  const t_symbol*s_trigger=gensym("trigger");
   for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
     t_object*obj=pd_checkobject(&gobj->g_pd);
     if(obj && glist_isselected(cnv, gobj) && triggerize_fanout(cnv, obj, fanout_trigger_inplace))
