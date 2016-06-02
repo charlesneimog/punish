@@ -15,29 +15,8 @@ namespace eval ::iem::punish::triggerize:: {
         set menustate [expr $state?"normal":"disabled"]
         .menubar.edit entryconfigure "$::iem::punish::triggerize::label" -state $menustate
     }
-    ## helper function to pick a filename for saving
-    # (why isn't there something like this in Pd-GUI?)
-    proc savepanel {initialdir {initialfile ""} {defaultextension ".pd"} {filetypes $::filetypes} } {
-	if { "$filetypes" == {$::filetypes} } {
-	    set filetypes $::filetypes
-	}
-        if { ! [file isdirectory $initialdir]} {set initialdir $::env(HOME)}
-        set filename [tk_getSaveFile \
-			  -defaultextension $defaultextension \
-                          -filetypes $filetypes \
-                          -initialfile $initialfile \
-			  -initialdir $initialdir]
-	return $filename
-    }
-
-    proc triggerize2file {winid} {
-	set filename [::iem::punish::triggerize::savepanel "" "" ".pd" [list [list [_ "Pd Files"]          {.pd}  ]]]
-	if { $filename != "" } {
-	    menu_send $::focused_window "triggerize [enquote_path $filename]"
-	}
-    }
     proc register {} {
-        # create an entry for our "print2svg" in the "file" menu
+        # create an entry for our "triggerize" in the "edit" menu
         set ::iem::punish::triggerize::label [_ "Triggerize Selection"]
         set accelerator $::pd_menus::accelerator
         set mymenu .menubar.edit
