@@ -69,7 +69,8 @@ namespace eval ::iem::punish::patcherize:: {
 
         # attempt to load the 'patcherize' library from iem::punish
         # (that does all the work)
-        pdsend "pd-_float_template declare -lib patcherize-plugin/patcherize -stdlib patcherize-plugin/patcherize -lib patcherize -stdlib patcherize"
+        set lib [string map {" " "\\ "} [file join $::current_plugin_loadpath patcherize]]
+        pdsend "pd-_float_template declare -lib $lib"
 
         pdtk_post "loaded iem::punish::patcherize-plugin\n"
     }
