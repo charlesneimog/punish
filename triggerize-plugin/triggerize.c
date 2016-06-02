@@ -348,7 +348,7 @@ static void canvas_do_triggerize(t_glist*cnv) {
    * selected objects: remove fan-outs
    */
   if(triggerize_line(cnv))return;
-  if(triggerize_fanouts(cnv, 0))return;
+  if(triggerize_fanouts(cnv, 1))return;
   if(triggerize_triggers(cnv, 1))return;
 }
 static void canvas_triggerize(t_glist*cnv) {
