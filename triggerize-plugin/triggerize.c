@@ -256,12 +256,12 @@ static void canvas_triggerize(t_glist*cnv) {
   if(NULL == cnv)return;
 
   /* suspend system */
+  //editFrom=glist_suspend_editor(cnv);
   dspstate = canvas_suspend_dsp();
 
   canvas_do_triggerize(cnv);
 
   /* restore state */
-  //editFrom=glist_suspend_editor(cnv);
   glist_resume_editor(cnv, editFrom);
   canvas_redraw(cnv);
   canvas_resume_dsp(dspstate);
