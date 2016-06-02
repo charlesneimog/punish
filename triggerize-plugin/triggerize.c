@@ -21,17 +21,12 @@
 
 #define MARK() post("%s:%d\t%s", __FILE__, __LINE__, __FUNCTION__)
 
-static int glist_suspend_editor(t_glist*glist) {
-  int wanteditor = (NULL != glist->gl_editor);
-  canvas_destroy_editor(glist);
-  return wanteditor;
+/* ------------ utilities ---------- */
+static t_gobj*o2g(t_object*obj) {
+  return &(obj->te_g);
 }
-
-static void glist_resume_editor(t_glist*glist, int wanteditor) {
-  if(wanteditor) {
-    canvas_create_editor(glist);
-  }
-  glist_redraw(glist);
+static t_object*g2o(t_gobj*gobj) {
+  return pd_checkobject(&gobj->g_pd);
 }
 t_gobj*glist_getlast(t_glist*cnv) {
   t_gobj*result=NULL;
@@ -41,7 +36,7 @@ t_gobj*glist_getlast(t_glist*cnv) {
 static void dereconnect(t_glist*cnv, t_object*org, t_object*replace) {
   t_gobj*gobj;
   for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    t_object*obj=pd_checkobject(&gobj->g_pd);
+    t_object*obj=g2o(gobj);
     int obj_nout=0;
     int nout;
     if(!obj)continue;
@@ -49,7 +44,6 @@ static void dereconnect(t_glist*cnv, t_object*org, t_object*replace) {
     for(nout=0; nout<obj_nout; nout++) {
       t_outlet*out=0;
       t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
-      int count=0;
       while(conn) {
         int which;
         t_object*dest=0;
@@ -63,7 +57,7 @@ static void dereconnect(t_glist*cnv, t_object*org, t_object*replace) {
     }
   }
 }
-static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
+static t_object*triggerize_createobj(t_glist*x, t_binbuf*b) {
   t_pd *boundx = s__X.s_thing, *boundn = s__N.s_thing;
   s__X.s_thing = &x->gl_pd;
   s__N.s_thing = &pd_canvasmaker;
@@ -72,7 +66,7 @@ static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
 
   s__X.s_thing = boundx;
   s__N.s_thing = boundn;
-  return(glist_getlast(x));
+  return g2o(glist_getlast(x));
 }
 static void stack_conn(t_object*new, int*newoutlet, t_object*org, int orgoutlet, t_outconnect*conn){
   t_object*dest=0;
@@ -154,7 +148,7 @@ static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   }
 
   /* free old object */
-  glist_delete(x,obj);
+  glist_delete(x, o2g(obj));
   return 1;
 }
 static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace) {
@@ -205,7 +199,7 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
         i++;
       }
       obj_connect(obj, nout, stub, 0);
-      glist_select(x, stub);
+      glist_select(x, o2g(stub));
     }
     didit++;
   }
@@ -213,10 +207,10 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
   return didit;
 }
 static int triggerize_fanouts(t_glist*cnv, int fanout_trigger_inplace) {
-  t_gobj*gobj = NULL, *last=NULL;
+  t_gobj*gobj = NULL;
   int count=0;
   for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    t_object*obj=pd_checkobject(&gobj->g_pd);
+    t_object*obj=g2o(gobj);
     if(obj && glist_isselected(cnv, gobj) && triggerize_fanout(cnv, obj, fanout_trigger_inplace))
       count++;
   }
@@ -245,8 +239,8 @@ static int triggerize_line(t_glist*x) {
   dst_obj=ed->e_selectline_index2;
 
   if(1) {
-    t_object*obj1=pd_checkobject(&src->g_pd);
-    t_object*obj2=pd_checkobject(&dst->g_pd);
+    t_object*obj1=g2o(src);
+    t_object*obj2=g2o(dst);
     if(obj1 && obj2) {
       posx=(obj1->te_xpix+obj2->te_xpix)>>1;
       posy=(obj1->te_ypix+obj2->te_ypix)>>1;
@@ -254,7 +248,7 @@ static int triggerize_line(t_glist*x) {
   }
 
   b=binbuf_new();
-  if(obj_issignaloutlet(src, src_out)) {
+  if(obj_issignaloutlet(g2o(src), src_out)) {
     //binbuf_addv(b,"ssii", gensym("#X"), gensym("obj"), posx, posy);
     //binbuf_addv(b,"s", gensym("+~"));235 124 189 224
     binbuf_addv(b, "ssiiiisi;", gensym("#N"), gensym("canvas"), 200, 100, 190, 200, gensym("nop~"), 0);
@@ -270,10 +264,10 @@ static int triggerize_line(t_glist*x) {
   stub=triggerize_createobj(x, b);
   binbuf_free(b);b=0;
 
-  obj_disconnect(src, src_out, dst, dst_in);
-  obj_connect(src, src_out, stub, 0);
-  obj_connect(stub, 0, dst, dst_in);
-  glist_select(x, stub);
+  obj_disconnect(g2o(src), src_out, g2o(dst), dst_in);
+  obj_connect(g2o(src), src_out, stub, 0);
+  obj_connect(stub, 0, g2o(dst), dst_in);
+  glist_select(x, o2g(stub));
 
   return 1;
  bad:
@@ -307,12 +301,12 @@ static int triggerize_trigger(t_glist*cnv, t_object*obj) {
   }
   binbuf_free(b);
   dereconnect(cnv, obj, stub);
-  glist_delete(cnv,obj);
-  //glist_select(cnv, stub);
+  glist_delete(cnv,o2g(obj));
+  //glist_select(cnv, o2g(stub));
   return 1;
 }
 static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
-  t_gobj*gobj = NULL, *last=NULL;
+  t_gobj*gobj = NULL;
   const t_symbol*s_trigger=gensym("trigger");
   int count=0;
 
@@ -321,14 +315,14 @@ static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
      * exclusively [trigger] objects
      */
     for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-      t_object*obj=pd_checkobject(&gobj->g_pd);
+      t_object*obj=g2o(gobj);
       if(obj && glist_isselected(cnv, gobj) && (s_trigger != obj->te_g.g_pd->c_name)) {
         return 0;
       }
     }
   }
   for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    t_object*obj=pd_checkobject(&gobj->g_pd);
+    t_object*obj=g2o(gobj);
     if(obj && glist_isselected(cnv, gobj)) {
       const t_symbol*c_name=obj->te_g.g_pd->c_name;
       if((s_trigger == c_name)&&triggerize_trigger(cnv, obj))
@@ -351,18 +345,17 @@ static void canvas_do_triggerize(t_glist*cnv) {
   if(triggerize_triggers(cnv, 1))return;
 }
 static void canvas_triggerize(t_glist*cnv) {
-  int dspstate, editFrom=0;
+  int dspstate;
   if(NULL == cnv)return;
 
   /* suspend system */
-  //editFrom=glist_suspend_editor(cnv);
   dspstate = canvas_suspend_dsp();
 
   canvas_do_triggerize(cnv);
 
   /* restore state */
-  glist_resume_editor(cnv, editFrom);
   canvas_redraw(cnv);
+  glist_redraw(cnv);
   canvas_resume_dsp(dspstate);
 }
 
