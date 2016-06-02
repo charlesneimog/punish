@@ -340,7 +340,6 @@ static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
 
 static void canvas_do_triggerize(t_glist*cnv) {
   /*
-   * no selection: remove all fan-outs
    * selected msg-connection: insert [t a]
    * selected sig-connection: insert [pd nop~]
    * selected [trigger]: if fan-outs, remove them
