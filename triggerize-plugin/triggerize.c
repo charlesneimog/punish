@@ -221,18 +221,28 @@ static int triggerize_trigger(t_glist*cnv, t_object*obj) {
   //glist_select(cnv, stub);
   return 1;
 }
-static int triggerize_triggers(t_glist*cnv) {
+static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
   t_gobj*gobj = NULL, *last=NULL;
   const t_symbol*s_trigger=gensym("trigger");
   int count=0;
-  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    if(glist_isselected(cnv, gobj)) {
+
+  if(skip_if_nontriggers) {
+    /* if this is enabled, we refuse to do anything if the selection is not
+     * exclusively [trigger] objects
+     */
+    for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
       t_object*obj=pd_checkobject(&gobj->g_pd);
-      if(obj) {
-	const t_symbol*c_name=obj->te_g.g_pd->c_name;
-	if((s_trigger == c_name)&&triggerize_trigger(cnv, obj))
-	  count++;
+      if(obj && glist_isselected(cnv, gobj) && (s_trigger != obj->te_g.g_pd->c_name)) {
+	return 0;
       }
+    }
+  }
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    t_object*obj=pd_checkobject(&gobj->g_pd);
+    if(obj && glist_isselected(cnv, gobj)) {
+      const t_symbol*c_name=obj->te_g.g_pd->c_name;
+      if((s_trigger == c_name)&&triggerize_trigger(cnv, obj))
+	count++;
     }
   }
   return count;
@@ -249,7 +259,7 @@ static void canvas_do_triggerize(t_glist*cnv) {
    */
   if(triggerize_line(cnv))return;
   if(triggerize_fanouts(cnv))return;
-  if(triggerize_triggers(cnv))return;
+  if(triggerize_triggers(cnv, 1))return;
 }
 static void canvas_triggerize(t_glist*cnv) {
   int dspstate, editFrom=0;
