@@ -77,16 +77,16 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
       /* fan out */
       if(fanout_trigger_inplace) {
       } else {
-	int i;
-	t_object*stub=0;
-	binbuf_clear(b);
-	binbuf_addv(b, "ssiis", gensym("#X"), gensym("obj"), posX, posY, gensym("t"));
-	for(i=0; i<count; i++) {
-	  binbuf_addv(b, "s", gensym("a"));
-	}
-	binbuf_addsemi(b);
-	stub=triggerize_createobj(x, b);
-	conn=obj_starttraverseoutlet(obj, &out, nout);
+        int i;
+        t_object*stub=0;
+        binbuf_clear(b);
+        binbuf_addv(b, "ssiis", gensym("#X"), gensym("obj"), posX, posY, gensym("t"));
+        for(i=0; i<count; i++) {
+          binbuf_addv(b, "s", gensym("a"));
+        }
+        binbuf_addsemi(b);
+        stub=triggerize_createobj(x, b);
+        conn=obj_starttraverseoutlet(obj, &out, nout);
         i=0;
         while(conn) {
           int which;
