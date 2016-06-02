@@ -74,17 +74,17 @@ static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
   s__N.s_thing = boundn;
   return(glist_getlast(x));
 }
-static int stack_conn(t_object*new, int newoutlet, t_object*org, int orgoutlet, t_outconnect*conn){
+static void stack_conn(t_object*new, int*newoutlet, t_object*org, int orgoutlet, t_outconnect*conn){
   t_object*dest=0;
   t_inlet *in =0;
   int which;
 
   conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
-  obj_disconnect(org, orgoutlet, dest, which);
-  obj_connect(new, newoutlet, dest, which);
   if(conn)
-    return 1+stack_conn(new, newoutlet+1, org, orgoutlet, conn);
-  return 1;
+    stack_conn(new, newoutlet, org, orgoutlet, conn);
+  obj_disconnect(org, orgoutlet, dest, which);
+  obj_connect(new, *newoutlet, dest, which);
+  (*newoutlet)++;
 }
 static int has_fanout(t_object*obj) {
   int obj_nout=obj_noutlets(obj);
@@ -119,8 +119,6 @@ static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   t_object*stub=0;
 
   /* avoid fanouts in [t] objects by adding additional outlets */
-  error("replacing [trigger]-fanouts inplace not yet implemented!");
-  //return 0;
 
   /* check if we actually do have a fan out */
   if(!has_fanout(obj))return 0;
@@ -152,12 +150,12 @@ static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   for(nout=0; nout<obj_nout; nout++) {
     t_outlet*out=0;
     t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
-    i+=stack_conn(stub, i, obj, nout, conn);
+    stack_conn(stub, &i, obj, nout, conn);
   }
 
   /* free old object */
   glist_delete(x,obj);
-  return 0;
+  return 1;
 }
 static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace) {
   const t_symbol*s_trigger=gensym("trigger");
