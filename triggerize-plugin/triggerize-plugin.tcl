@@ -62,7 +62,8 @@ namespace eval ::iem::punish::triggerize:: {
 
         # attempt to load the 'triggerize' library from iem::punish
         # (that does all the work)
-        pdsend "pd-_float_template declare -lib triggerize-plugin/triggerize -stdlib triggerize-plugin/triggerize -lib triggerize -stdlib triggerize"
+        set lib [string map {" " "\\ "} [file join $::current_plugin_loadpath triggerize]]
+        pdsend "pd-_float_template declare -lib $lib"
 
         pdtk_post "loaded iem::punish::triggerize-plugin\n"
     }
