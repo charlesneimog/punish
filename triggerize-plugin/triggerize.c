@@ -114,7 +114,7 @@ static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   t_atom*argv=binbuf_getvec(obj->te_binbuf);
   int    argc=binbuf_getnatom(obj->te_binbuf);
   int obj_nout=obj_noutlets(obj);
-  int nout, i;
+  int nout, newout;
   t_binbuf*b=0;
   t_object*stub=0;
 
@@ -145,12 +145,12 @@ static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   binbuf_free(b);
 
   /* connect */
-  i=0;
+  newout=0;
   dereconnect(x, obj, stub);
   for(nout=0; nout<obj_nout; nout++) {
     t_outlet*out=0;
     t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
-    stack_conn(stub, &i, obj, nout, conn);
+    stack_conn(stub, &newout, obj, nout, conn);
   }
 
   /* free old object */
