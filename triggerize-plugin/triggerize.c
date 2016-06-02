@@ -38,6 +38,31 @@ t_gobj*glist_getlast(t_glist*cnv) {
   for(result=cnv->gl_list; result->g_next;) result=result->g_next;
   return result;
 }
+static void dereconnect(t_glist*cnv, t_object*org, t_object*replace) {
+  t_gobj*gobj;
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    t_object*obj=pd_checkobject(&gobj->g_pd);
+    int obj_nout=0;
+    int nout;
+    if(!obj)continue;
+    obj_nout=obj_noutlets(obj);
+    for(nout=0; nout<obj_nout; nout++) {
+      t_outlet*out=0;
+      t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+      int count=0;
+      while(conn) {
+        int which;
+        t_object*dest=0;
+        t_inlet *in =0;
+        conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+        if(dest!=org)
+          continue;
+        obj_disconnect(obj, nout, dest, which);
+        obj_connect(obj, nout, replace, which);
+      }
+    }
+  }
+}
 static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
   t_pd *boundx = s__X.s_thing, *boundn = s__N.s_thing;
   s__X.s_thing = &x->gl_pd;
@@ -49,10 +74,90 @@ static t_gobj*triggerize_createobj(t_glist*x, t_binbuf*b) {
   s__N.s_thing = boundn;
   return(glist_getlast(x));
 }
+static int stack_conn(t_object*new, int newoutlet, t_object*org, int orgoutlet, t_outconnect*conn){
+  t_object*dest=0;
+  t_inlet *in =0;
+  int which;
+
+  conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+  obj_disconnect(org, orgoutlet, dest, which);
+  obj_connect(new, newoutlet, dest, which);
+  if(conn)
+    return 1+stack_conn(new, newoutlet+1, org, orgoutlet, conn);
+  return 1;
+}
+static int has_fanout(t_object*obj) {
+  int obj_nout=obj_noutlets(obj);
+  int nout;
+  /* check if we actually do have a fan out */
+  for(nout=0; nout<obj_nout; nout++) {
+    t_outlet*out=0;
+    t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+    int count=0;
+    if(obj_issignaloutlet(obj, nout))
+      continue;
+    while(conn) {
+      int which;
+      t_object*dest=0;
+      t_inlet *in =0;
+      if(count)return 1;
+      conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+      count++;
+    }
+  }
+  return 0;
+}
 /* ------------------------- triggerize ---------------------------- */
-static void triggerize_fanout_inplace(t_glist*x, t_object*obj) {
+static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
+  int posX=obj->te_xpix;
+  int posY=obj->te_ypix;
+  t_atom*argv=binbuf_getvec(obj->te_binbuf);
+  int    argc=binbuf_getnatom(obj->te_binbuf);
+  int obj_nout=obj_noutlets(obj);
+  int nout, i;
+  t_binbuf*b=0;
+  t_object*stub=0;
+
   /* avoid fanouts in [t] objects by adding additional outlets */
   error("replacing [trigger]-fanouts inplace not yet implemented!");
+  //return 0;
+
+  /* check if we actually do have a fan out */
+  if(!has_fanout(obj))return 0;
+
+  /* create a new trigger object, that hsa outlets for the fans */
+  b=binbuf_new();
+  binbuf_addv(b, "ssii", gensym("#X"), gensym("obj"), posX, posY);
+  binbuf_add(b, 1, argv);
+  argc--; argv++;
+  for(nout=0; nout<obj_nout; nout++) {
+    t_outlet*out=0;
+    t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+    while(conn) {
+      int which;
+      t_object*dest=0;
+      t_inlet *in =0;
+      conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+      binbuf_add(b, 1, argv);
+    }
+    argv++; argc--;
+  }
+  binbuf_addsemi(b);
+  stub=triggerize_createobj(x, b);
+  binbuf_free(b);
+
+  /* connect */
+  i=0;
+  dereconnect(x, obj, stub);
+  for(nout=0; nout<obj_nout; nout++) {
+    t_outlet*out=0;
+    t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+    i+=stack_conn(stub, i, obj, nout, conn);
+  }
+
+  /* free old object */
+  glist_delete(x,obj);
+  return 0;
 }
 static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace) {
   const t_symbol*s_trigger=gensym("trigger");
@@ -62,6 +167,10 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
   int posY=obj->te_ypix+20;
   t_binbuf*b=binbuf_new();
   int didit=0;
+  if(fanout_trigger_inplace && (s_trigger == obj->te_g.g_pd->c_name)) {
+    return triggerize_fanout_inplace(x, obj);
+  }
+
   for(nout=0; nout<obj_nout; nout++) {
     t_outlet*out=0;
     t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
@@ -77,34 +186,30 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
     }
     if(count>1) {
       /* fan out */
-      if(fanout_trigger_inplace && (s_trigger == obj->te_g.g_pd->c_name)) {
-        triggerize_fanout_inplace(x, obj);
-      } else {
-        int i;
-        t_object*stub=0;
-        binbuf_clear(b);
-        binbuf_addv(b, "ssiis", gensym("#X"), gensym("obj"), posX, posY, gensym("t"));
-        for(i=0; i<count; i++) {
-          binbuf_addv(b, "s", gensym("a"));
-        }
-        binbuf_addsemi(b);
-        stub=triggerize_createobj(x, b);
-        conn=obj_starttraverseoutlet(obj, &out, nout);
-        i=0;
-        while(conn) {
-          int which;
-          t_object*dest=0;
-          t_inlet *in =0;
-          conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
-          obj_disconnect(obj, nout, dest, which);
-          obj_connect(stub, count-i-1, dest, which);
-          i++;
-        }
-        obj_connect(obj, nout, stub, 0);
-        glist_select(x, stub);
+      int i;
+      t_object*stub=0;
+      binbuf_clear(b);
+      binbuf_addv(b, "ssiis", gensym("#X"), gensym("obj"), posX, posY, gensym("t"));
+      for(i=0; i<count; i++) {
+        binbuf_addv(b, "s", gensym("a"));
       }
-      didit++;
+      binbuf_addsemi(b);
+      stub=triggerize_createobj(x, b);
+      conn=obj_starttraverseoutlet(obj, &out, nout);
+      i=0;
+      while(conn) {
+        int which;
+        t_object*dest=0;
+        t_inlet *in =0;
+        conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+        obj_disconnect(obj, nout, dest, which);
+        obj_connect(stub, count-i-1, dest, which);
+        i++;
+      }
+      obj_connect(obj, nout, stub, 0);
+      glist_select(x, stub);
     }
+    didit++;
   }
   binbuf_free(b);
   return didit;
@@ -175,31 +280,6 @@ static int triggerize_line(t_glist*x) {
   return 1;
  bad:
   return 0;
-}
-static void dereconnect(t_glist*cnv, t_object*org, t_object*replace) {
-  t_gobj*gobj;
-  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    t_object*obj=pd_checkobject(&gobj->g_pd);
-    int obj_nout=0;
-    int nout;
-    if(!obj)continue;
-    obj_nout=obj_noutlets(obj);
-    for(nout=0; nout<obj_nout; nout++) {
-      t_outlet*out=0;
-      t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
-      int count=0;
-      while(conn) {
-        int which;
-        t_object*dest=0;
-        t_inlet *in =0;
-        conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
-        if(dest!=org)
-          continue;
-        obj_disconnect(obj, nout, dest, which);
-        obj_connect(obj, nout, replace, which);
-      }
-    }
-  }
 }
 static int triggerize_trigger(t_glist*cnv, t_object*obj) {
   /* insert a first "a" outlet into the trigger */
