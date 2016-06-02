@@ -87,19 +87,19 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
 	binbuf_addsemi(b);
 	stub=triggerize_createobj(x, b);
 	conn=obj_starttraverseoutlet(obj, &out, nout);
-	i=0;
-	while(conn) {
-	  int which;
-	  t_object*dest=0;
-	  t_inlet *in =0;
-	  conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
-	  obj_disconnect(obj, nout, dest, which);
-	  obj_connect(stub, count-i-1, dest, which);
-	  i++;
-	}
-	obj_connect(obj, nout, stub, 0);
-	glist_select(x, stub);
-	didit++;
+        i=0;
+        while(conn) {
+          int which;
+          t_object*dest=0;
+          t_inlet *in =0;
+          conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+          obj_disconnect(obj, nout, dest, which);
+          obj_connect(stub, count-i-1, dest, which);
+          i++;
+        }
+        obj_connect(obj, nout, stub, 0);
+        glist_select(x, stub);
+        didit++;
       }
     }
   }
@@ -180,14 +180,14 @@ static void dereconnect(t_glist*cnv, t_object*org, t_object*replace) {
       t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
       int count=0;
       while(conn) {
-	int which;
-	t_object*dest=0;
-	t_inlet *in =0;
-	conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
-	if(dest!=org)
-	  continue;
-	obj_disconnect(obj, nout, dest, which);
-	obj_connect(obj, nout, replace, which);
+        int which;
+        t_object*dest=0;
+        t_inlet *in =0;
+        conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+        if(dest!=org)
+          continue;
+        obj_disconnect(obj, nout, dest, which);
+        obj_connect(obj, nout, replace, which);
       }
     }
   }
@@ -236,7 +236,7 @@ static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
     for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
       t_object*obj=pd_checkobject(&gobj->g_pd);
       if(obj && glist_isselected(cnv, gobj) && (s_trigger != obj->te_g.g_pd->c_name)) {
-	return 0;
+        return 0;
       }
     }
   }
@@ -245,7 +245,7 @@ static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
     if(obj && glist_isselected(cnv, gobj)) {
       const t_symbol*c_name=obj->te_g.g_pd->c_name;
       if((s_trigger == c_name)&&triggerize_trigger(cnv, obj))
-	count++;
+        count++;
     }
   }
   return count;
