@@ -151,11 +151,18 @@ static int triggerize_line(t_glist*x) {
   }
 
   b=binbuf_new();
-  binbuf_addv(b,"ssii", gensym("#X"), gensym("obj"), posx, posy);
-  if(obj_issignaloutlet(src, src_out))
-    binbuf_addv(b,"s", gensym("+~"));
-  else
+  if(obj_issignaloutlet(src, src_out)) {
+    //binbuf_addv(b,"ssii", gensym("#X"), gensym("obj"), posx, posy);
+    //binbuf_addv(b,"s", gensym("+~"));235 124 189 224
+    binbuf_addv(b, "ssiiiisi;", gensym("#N"), gensym("canvas"), 200, 100, 190, 200, gensym("nop~"), 0);
+    binbuf_addv(b, "ssiis;", gensym("#X"), gensym("obj"), 50, 70, gensym("inlet~"));
+    binbuf_addv(b, "ssiis;", gensym("#X"), gensym("obj"), 50,140, gensym("outlet~"));
+    binbuf_addv(b, "ssiiii;", gensym("#X"), gensym("connect"), 0,0,1,0);
+    binbuf_addv(b, "ssiiss", gensym("#X"), gensym("restore"), posx, posy, gensym("pd"), gensym("nop~"));
+  } else {
+    binbuf_addv(b,"ssii", gensym("#X"), gensym("obj"), posx, posy);
     binbuf_addv(b,"ss", gensym("t"), gensym("a"));
+  }
   binbuf_addsemi(b);
   stub=triggerize_createobj(x, b);
   binbuf_free(b);b=0;
