@@ -77,3 +77,11 @@ IOhannes m zmölnig
 # LICENSE
 `patcherize` is released under the Gnu GPL version 2 (or later).
 See LICENSE.md for the full text of the GPLv2.
+
+## Special license grant to Miller Puckette
+I hereby grant Miller S. Puckette the exclusive right to include
+`patcherize` into Pure Data (Pd) under the BSD 3-clause license under
+which Pd is currently released.
+
+Once it has been included into Pd it is of course re-distributable under
+that license. Until then, the Gnu GPL v2 (or later) applies.
