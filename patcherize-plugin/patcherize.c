@@ -592,7 +592,7 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
   patcherize_boundary_disconnect(connections->inlets);
   patcherize_boundary_disconnect(connections->outlets);
 
-  /* create a new sub-patch to pacherize into */
+  /* create a new sub-patch to patcherize into */
   to=patcherize_makesub(cnv, name, &save2file,
 			xpos/objcount, ypos/objcount,
 			xmin, ymin, xmax+50, ymax+150,
