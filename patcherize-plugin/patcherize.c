@@ -371,7 +371,24 @@ static void patcherize_fixcoordinates(unsigned int argc, t_gobj**argv, int xmin,
       obj->te_ypix = y - ymin + 60;
     }
   }
+}
 
+static int patcherize_single_canvas(t_gobj*gobj, const char*name, int save2file) {
+  /* sub-patcherizing abstraction: turn abstraction into subpatch
+   * filepatcherizing sub-patch  : turn sub-patch into abstraction
+   */
+  t_object*obj=g2o(gobj);
+  if(save2file && object_issubpatch(obj)) {
+    post("patcherizing subpatch");
+  } else if(!save2file && object_isabstraction(obj)) {
+    if (!name) {
+      t_atom*argv=binbuf_getvec(obj->te_binbuf);
+      name=atom_getsymbol(argv)->s_name;
+    }
+    post("sub-patcherizing abstraction: %s", name);
+  }
+
+  return 0;
 }
 
 static t_glist*patcherize_makesub(t_canvas*cnv,
@@ -530,7 +547,7 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
   int xmin, ymin, xmax, ymax;
   int numins=0, numouts=0;
   t_patcherize_connections*connections;
-  const char*name = "/*patcherized*/";
+  const char*name = 0;
   int save2file=0;
   int maxdollarg=0;
 
@@ -578,76 +595,81 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
     return;
   }
 
-  connections=get_connections(cnv);
-  t_patcherize_connection*iolets=connections->inlets;
+  if(1==objcount && patcherize_single_canvas(gobjs[0], name, save2file)) {
+    post("single canvas patcherization");
+  } else {
+    t_patcherize_connection*iolets;
+    connections=get_connections(cnv);
+    iolets=connections->inlets;
+    if(!name)name="/*patcherized*/";
 
-  numins=0;
-  while(iolets) {
-    iolets=iolets->next;
-    numins++;
-  }
+    numins=0;
+    while(iolets) {
+      iolets=iolets->next;
+      numins++;
+    }
 
-  iolets=connections->outlets;
-  numouts=0;
-  while(iolets) {
-    iolets=iolets->next;
-    numouts++;
-  }
-  dspstate=canvas_suspend_dsp();
+    iolets=connections->outlets;
+    numouts=0;
+    while(iolets) {
+      iolets=iolets->next;
+      numouts++;
+    }
+    dspstate=canvas_suspend_dsp();
 
-  /* disconnect the boundary connections */
-  patcherize_boundary_disconnect(connections->inlets);
-  patcherize_boundary_disconnect(connections->outlets);
+    /* disconnect the boundary connections */
+    patcherize_boundary_disconnect(connections->inlets);
+    patcherize_boundary_disconnect(connections->outlets);
 
-  /* create a new sub-patch to patcherize into */
-  to=patcherize_makesub(cnv, name, &save2file,
-			xpos/objcount, ypos/objcount,
-			xmin, ymin, xmax+50, ymax+150,
-			cnv->gl_screenx1,cnv->gl_screeny1,
-			connections, maxdollarg);
-  if(!to)
-    goto cleanup;
+    /* create a new sub-patch to patcherize into */
+    to=patcherize_makesub(cnv, name, &save2file,
+                          xpos/objcount, ypos/objcount,
+                          xmin, ymin, xmax+50, ymax+150,
+                          cnv->gl_screenx1,cnv->gl_screeny1,
+                          connections, maxdollarg);
+    if(!to)
+      goto cleanup;
 
-  editFrom=glist_suspend_editor(cnv);
+    editFrom=glist_suspend_editor(cnv);
 
-  /* move the objects to the new subcanvas */
-  for(i=0; i<objcount; i++) {
-    t_gobj*gobj2 = NULL;
-    int doit=0;
-    gobj=gobjs[i];
+    /* move the objects to the new subcanvas */
+    for(i=0; i<objcount; i++) {
+      t_gobj*gobj2 = NULL;
+      int doit=0;
+      gobj=gobjs[i];
 
-    /* find the gobj that points to the current one (stored in 'last') */
-    for(gobj2=cnv->gl_list; gobj2; last=gobj2, gobj2=gobj2->g_next) {
-      if (gobj == gobj2) {
-	doit=1;
-	break;
+      /* find the gobj that points to the current one (stored in 'last') */
+      for(gobj2=cnv->gl_list; gobj2; last=gobj2, gobj2=gobj2->g_next) {
+        if (gobj == gobj2) {
+          doit=1;
+          break;
+        }
       }
-    }
-    if (!doit)continue;
+      if (!doit)continue;
 
-    /* remove the object from the 'from'-canvas */
-    if (last)
-      last->g_next = gobj->g_next;
-    else
-      cnv->gl_list = gobj->g_next;
+      /* remove the object from the 'from'-canvas */
+      if (last)
+        last->g_next = gobj->g_next;
+      else
+        cnv->gl_list = gobj->g_next;
 
-    /* append it to the 'to'-canvas */
-    if(to->gl_list) {
-      for(gobj2=to->gl_list; gobj2 && gobj2->g_next;) gobj2=gobj2->g_next;
-      gobj2->g_next = gobj;
-    } else {
-      to->gl_list = gobj;
+      /* append it to the 'to'-canvas */
+      if(to->gl_list) {
+        for(gobj2=to->gl_list; gobj2 && gobj2->g_next;) gobj2=gobj2->g_next;
+        gobj2->g_next = gobj;
+      } else {
+        to->gl_list = gobj;
+      }
+      gobj->g_next = 0;
     }
-    gobj->g_next = 0;
+
+    patcherize_fixcoordinates(objcount, gobjs, xmin, ymin);
+
+    /* reconnect the boundary connections */
+    //print_conns("inlets :",connections->inlets);
+    //print_conns("outlets:",connections->outlets);
+    patcherize_boundary_reconnect(to, connections);
   }
-
-  patcherize_fixcoordinates(objcount, gobjs, xmin, ymin);
-
-  /* reconnect the boundary connections */
-  //print_conns("inlets :",connections->inlets);
-  //print_conns("outlets:",connections->outlets);
-  patcherize_boundary_reconnect(to, connections);
-
   if(save2file) {
     object_typedmess(&to->gl_obj, gensym("menusave"), 0, 0);
   }
