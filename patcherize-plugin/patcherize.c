@@ -246,20 +246,10 @@ static t_patcherize_connections*get_connections(t_glist*cnv) {
   }
   return connections;
 }
-static unsigned int get_maxdollarg(t_object*obj) {
+static unsigned int object_getmaxdollar(t_object*obj, unsigned int intermediate) {
   t_binbuf*b=obj->te_binbuf;
   int argc=binbuf_getnatom(b);
   t_atom*argv=binbuf_getvec(b);
-  unsigned int result=0;
-  if(object_issubpatch(obj)) {
-    // a subpatch! recurse
-    t_gobj*gobj;
-    for(gobj=((t_glist*)obj)->gl_list; gobj; gobj=gobj->g_next) {
-      unsigned int subdollar=get_maxdollarg(g2o(gobj));
-      if(subdollar>result)result=subdollar;
-    }
-  }
-
   while(argc--) {
     t_atom*a=argv++;
     unsigned int dollarg=0;
@@ -277,9 +267,21 @@ static unsigned int get_maxdollarg(t_object*obj) {
 	  s++;
       }
     }
-    if(dollarg>result)result=dollarg;
+    if(dollarg>intermediate)intermediate=dollarg;
   }
-  return result;
+  return intermediate;
+}
+static unsigned int get_maxdollarg(t_object*obj) {
+  unsigned int result=0;
+  if(object_issubpatch(obj)) {
+    // a subpatch! recurse
+    t_gobj*gobj;
+    for(gobj=((t_glist*)obj)->gl_list; gobj; gobj=gobj->g_next) {
+      unsigned int subdollar=get_maxdollarg(g2o(gobj));
+      if(subdollar>result)result=subdollar;
+    }
+  }
+  return(object_getmaxdollar(obj, result));
 }
 
 
