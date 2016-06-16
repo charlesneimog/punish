@@ -40,6 +40,14 @@
 #include <stdlib.h>
 #include <limits.h>
 /* ------------------------- patcherize ---------------------------- */
+/* ------------ utilities ---------- */
+
+static t_gobj*o2g(t_object*obj) {
+  return &(obj->te_g);
+}
+static t_object*g2o(t_gobj*gobj) {
+  return pd_checkobject(&gobj->g_pd);
+}
 
 static void print_glist(t_glist*glist) {
   t_gobj*obj = NULL;
@@ -58,6 +66,15 @@ static void glist_resume_editor(t_glist*glist, int wanteditor) {
     canvas_create_editor(glist);
   }
   glist_redraw(glist);
+}
+
+static int object_isabstraction(t_object*obj) {
+  if(!obj || !obj->te_g.g_pd)return 0;
+  return (gensym("canvas") == obj->te_g.g_pd->c_name
+          && canvas_isabstraction((t_canvas*)obj));
+}
+static void object_typedmess(t_object *x, t_symbol *s, int argc, t_atom *argv) {
+  pd_typedmess(&x->te_g.g_pd, s, argc, argv);
 }
 
 /* returns 0 if the object is to be excluded from patcherization */
@@ -229,26 +246,25 @@ static unsigned int get_maxdollarg(t_object*obj) {
   int argc=binbuf_getnatom(b);
   t_atom*argv=binbuf_getvec(b);
   unsigned int result=0;
-  const t_symbol*c_name=obj->te_g.g_pd->c_name;
-  if(c_name == gensym("canvas") && !canvas_isabstraction(obj)) {
+  if(!object_isabstraction(obj)) {
     // a subpatch! recurse
     t_gobj*gobj;
     for(gobj=((t_glist*)obj)->gl_list; gobj; gobj=gobj->g_next) {
-      unsigned int subdollar=get_maxdollarg(gobj);
+      unsigned int subdollar=get_maxdollarg(g2o(gobj));
       if(subdollar>result)result=subdollar;
     }
   }
 
   while(argc--) {
     t_atom*a=argv++;
-    int dollarg=0;
+    unsigned int dollarg=0;
     if(A_DOLLAR == a->a_type)
       dollarg=a->a_w.w_index;
     else if(A_DOLLSYM == a->a_type) {
       const char*s=a->a_w.w_symbol->s_name;
       while(*s){
 	if('$' == *s) {
-	  const char*endptr=0;
+	  char*endptr=0;
 	  long int v=strtol(s+1, &endptr, 10);
 	  s=endptr;
 	  if(v>dollarg)dollarg=v;
@@ -439,7 +455,9 @@ static t_glist*patcherize_makesub(t_canvas*cnv,
 
   if(save2file) {
     /* save the binbuf to file */
-    char dirbuf[MAXPDSTRING], *nameptr;
+    char dirbuf[MAXPDSTRING];
+    const char*nameptr;
+    char*nameptr_res;
     char objname[MAXPDSTRING];
     int fd;
     int len=strlen(name) -3 ;
@@ -452,19 +470,19 @@ static t_glist*patcherize_makesub(t_canvas*cnv,
 
     if(binbuf_write(b, name, "", 0)) {
       /* things went wrong, try again as subpatch */
-      return patcherize_makesub_tryagain(cnv, objname, save2file,
+      return patcherize_makesub_tryagain(cnv, objname, save2file_,
 					 X, Y, xmin, ymin, xmax, ymax, xwin, ywin,
 					 connections, maxdollarg,
 					 b, boundx, boundn);
     }
     /* and instantiate the file as an abstraction*/
     if ((fd = canvas_open(cnv, nameptr, "",
-			  dirbuf, &nameptr, MAXPDSTRING, 0)) >= 0) {
+			  dirbuf, &nameptr_res, MAXPDSTRING, 0)) >= 0) {
       sys_close(fd);
-      nameptr[-1]='/';
+      nameptr_res[-1]='/';
       if(!strcmp(dirbuf, name)) {
-	strncpy(objname, nameptr, MAXPDSTRING-2);
-	objname[strlen(nameptr)-3]=0; // strip away ".pd".extension
+	strncpy(objname, nameptr_res, MAXPDSTRING-2);
+	objname[strlen(nameptr_res)-3]=0; // strip away ".pd".extension
       }
     }
     binbuf_clear(b);
@@ -624,7 +642,7 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
   patcherize_boundary_reconnect(to, connections);
 
   if(save2file) {
-    pd_typedmess(to, gensym("menusave"), 0, 0);
+    object_typedmess(&to->gl_obj, gensym("menusave"), 0, 0);
   }
   canvas_dirty(cnv, 1);
  cleanup:
@@ -647,4 +665,9 @@ void patcherize_setup(void)
   if(NULL==zgetfn(&canvas_class, gensym("patcherize")))
     class_addmethod(canvas_class, (t_method)canvas_patcherize, gensym("patcherize"), A_DEFSYM, 0);
 
+  if(0) {
+    print_glist(NULL);
+    print_conns("", NULL);
+    o2g(NULL);
+  }
 }
