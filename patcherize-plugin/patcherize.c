@@ -73,6 +73,11 @@ static int object_isabstraction(t_object*obj) {
   return (gensym("canvas") == obj->te_g.g_pd->c_name
           && canvas_isabstraction((t_canvas*)obj));
 }
+static int object_issubpatch(t_object*obj) {
+  if(!obj || !obj->te_g.g_pd)return 0;
+  return (gensym("canvas") == obj->te_g.g_pd->c_name
+          && !canvas_isabstraction((t_canvas*)obj));
+}
 static void object_typedmess(t_object *x, t_symbol *s, int argc, t_atom *argv) {
   pd_typedmess(&x->te_g.g_pd, s, argc, argv);
 }
@@ -246,7 +251,7 @@ static unsigned int get_maxdollarg(t_object*obj) {
   int argc=binbuf_getnatom(b);
   t_atom*argv=binbuf_getvec(b);
   unsigned int result=0;
-  if(!object_isabstraction(obj)) {
+  if(object_issubpatch(obj)) {
     // a subpatch! recurse
     t_gobj*gobj;
     for(gobj=((t_glist*)obj)->gl_list; gobj; gobj=gobj->g_next) {
