@@ -1,5 +1,5 @@
 #N canvas 241 361 446 325 10;
-#X declare -lib patcherize;
+#X declare -lib patcherize -path iemguts -stdpath iemguts;
 #N canvas 504 133 594 498 guts 0;
 #X obj 136 176 inlet;
 #X obj 207 262 sendcanvas 1;
@@ -9,7 +9,8 @@
 #X msg 136 360 select \$1;
 #X obj 136 282 t b b;
 #X msg 215 356 deselect;
-#X obj 149 105 declare -lib patcherize;
+#X obj 149 105 declare -lib patcherize -path iemguts -stdpath iemguts
+;
 #X obj 425 321 s \$0-on;
 #X msg 425 300 1;
 #X obj 425 231 t b;
