@@ -33,7 +33,7 @@ namespace eval ::iem::punish::patcherize:: {
     }
 
     proc patcherize2file {winid} {
-	set filename [::iem::punish::patcherize::savepanel "" "" ".pd" [list [list [_ "Pd Files"]          {.pd}  ]]]
+	set filename [::iem::punish::patcherize::savepanel "." "" ".pd" [list [list [_ "Pd Files"]          {.pd}  ]]]
 	if { $filename != "" } {
 	    menu_send $::focused_window "patcherize [enquote_path $filename]"
 	}
