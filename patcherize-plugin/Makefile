@@ -1,19 +1,20 @@
 #!/usr/bin/make -f
 # Makefile for pure data externals in lib creb.
 # Needs Makefile.pdlibbuilder to work (https://github.com/pure-data/pd-lib-builder)
+punish.name = patcherize
 
-lib.name = patcherize-plugin
+lib.name = $(punish.name)-plugin
 
 # special file that does not provide a class
 lib.setup.sources = 
 
 # all other C and C++ files in subdirs are source files per class
 # (alternatively, enumerate them by hand)
-class.sources = patcherize.c
+class.sources = $(punish.name).c
 
 datafiles = \
+$(punish.name)-plugin.tcl \
 $(wildcard *-help.pd) \
-patcherize-plugin.tcl \
 README.md LICENSE.md
 
 datadirs =  
@@ -22,9 +23,7 @@ datadirs =
 ### pdlibbuilder ###############################################################
 ################################################################################
 
-
-# Include Makefile.pdlibbuilder from this directory, or else from the general
-# 'punish' folder
-
-include $(firstword $(wildcard ../Makefile.pdlibbuilder Makefile.pdlibbuilder))
-
+# Include Makefile.pdlibbuilder from this directory,
+# or else from some user-defined folder
+PDLIBBUILDER_DIR=./
+include $(PDLIBBUILDER_DIR)/Makefile.pdlibbuilder
