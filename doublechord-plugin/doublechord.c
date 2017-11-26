@@ -17,10 +17,10 @@
 
 /*
  *
- *  - doublechord: duplicate selections
+ *  - doublechord: duplicate patch chords
  *
- * select a connection, and press Ctrl-D
- *   the connection will be duplicated to the right (if possible)
+ * select a connection (aka 'patch chord'), and press Ctrl-D
+ *   the connection will be duplicated to the right (if possible),
  *   connecting the same two objects but the next outlets/inlets
  *
  */
