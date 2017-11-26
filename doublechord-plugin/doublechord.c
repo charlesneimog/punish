@@ -26,20 +26,36 @@
  */
 
 #include "m_pd.h"
+#include "m_imp.h"
 #include "g_canvas.h"
 
+static t_gobj* index2glist(const t_glist*glist, int index) {
+    t_gobj*obj=glist->gl_list;
+    while(index-->0 && obj) {
+      obj=obj->g_next;
+    }
+    return obj;
+}
 /* ------------------------- doublechord ---------------------------- */
 
 static void canvas_doublechord(t_canvas *x) {
   if (x && x->gl_editor && x->gl_editor->e_selectedline) {
     t_atom ap[4];
+    int outno = x->gl_editor->e_selectline_outno + 1;
+    int inno  = x->gl_editor->e_selectline_inno + 1;
+    t_gobj*outobj = index2glist(x, x->gl_editor->e_selectline_index1);
+    t_gobj*inobj  = index2glist(x, x->gl_editor->e_selectline_index2);
+    if (!outobj || obj_noutlets((t_object*)outobj) <= outno)
+      return;
+    if (!inobj  || obj_ninlets ((t_object*)inobj ) <= inno )
+      return;
     SETFLOAT(ap+0, x->gl_editor->e_selectline_index1);
-    SETFLOAT(ap+1, x->gl_editor->e_selectline_outno + 1);
+    SETFLOAT(ap+1, outno);
     SETFLOAT(ap+2, x->gl_editor->e_selectline_index2);
-    SETFLOAT(ap+3, x->gl_editor->e_selectline_inno + 1);
+    SETFLOAT(ap+3, inno);
     pd_typedmess((t_pd*)x, gensym("connect"), 4, ap);
-    x->gl_editor->e_selectline_outno++;
-    x->gl_editor->e_selectline_inno++;
+    x->gl_editor->e_selectline_outno = outno;
+    x->gl_editor->e_selectline_inno = inno;
   } else {
     pd_typedmess((t_pd*)x, gensym("duplicate doublechord"), 0, 0);
   }
