@@ -29,12 +29,12 @@
 #include "m_imp.h"
 #include "g_canvas.h"
 
-static t_gobj* index2glist(const t_glist*glist, int index) {
+static t_object* index2glist(const t_glist*glist, int index) {
     t_gobj*obj=glist->gl_list;
     while(index-->0 && obj) {
       obj=obj->g_next;
     }
-    return obj;
+    return (t_object*)obj;
 }
 /* ------------------------- doublechord ---------------------------- */
 
@@ -43,11 +43,11 @@ static void canvas_doublechord(t_canvas *x) {
     t_atom ap[4];
     int outno = x->gl_editor->e_selectline_outno + 1;
     int inno  = x->gl_editor->e_selectline_inno + 1;
-    t_gobj*outobj = index2glist(x, x->gl_editor->e_selectline_index1);
-    t_gobj*inobj  = index2glist(x, x->gl_editor->e_selectline_index2);
-    if (!outobj || obj_noutlets((t_object*)outobj) <= outno)
+    t_object*outobj = index2glist(x, x->gl_editor->e_selectline_index1);
+    t_object*inobj  = index2glist(x, x->gl_editor->e_selectline_index2);
+    if (!outobj || obj_noutlets(outobj) <= outno)
       return;
-    if (!inobj  || obj_ninlets ((t_object*)inobj ) <= inno )
+    if (!inobj  || obj_ninlets (inobj ) <= inno )
       return;
     SETFLOAT(ap+0, x->gl_editor->e_selectline_index1);
     SETFLOAT(ap+1, outno);
