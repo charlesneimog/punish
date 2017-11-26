@@ -49,6 +49,8 @@ static void canvas_doublechord(t_canvas *x) {
       return;
     if (!inobj  || obj_ninlets (inobj ) <= inno )
       return;
+    if(obj_issignaloutlet(outobj, outno) && !obj_issignalinlet(inobj, inno))
+      return;
     SETFLOAT(ap+0, x->gl_editor->e_selectline_index1);
     SETFLOAT(ap+1, outno);
     SETFLOAT(ap+2, x->gl_editor->e_selectline_index2);
