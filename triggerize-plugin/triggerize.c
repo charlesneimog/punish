@@ -289,6 +289,10 @@ static int triggerize_line(t_glist*x) {
  bad:
   return 0;
 }
+static int minimize_trigger(t_glist*x, t_object*obj) {
+  /* remove all unused outlets from [trigger] */
+  return 0;
+}
 static int expand_trigger(t_glist*cnv, t_object*obj) {
   /*
    * expand the trigger to the left, by inserting a first "a" outlet
@@ -348,6 +352,13 @@ static int triggerize_triggers(t_glist*cnv) {
 
   /* TODO: here's the place to merge multiple connected triggers
    */
+
+  /*
+   * remove all unused outlets from (selected) triggers
+   */
+  count = with_triggers(cnv, minimize_trigger);
+  if(count)
+    return count;
 
   /*
    * expand each (selected) trigger to the left
