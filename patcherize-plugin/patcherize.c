@@ -588,7 +588,7 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
         ypos+=y;
         update_minmax_i(x, &xmin, &xmax);
         update_minmax_i(y, &ymin, &ymax);
-	if(dollarg>maxdollarg)maxdollarg=dollarg;
+        if(dollarg>maxdollarg)maxdollarg=dollarg;
       }
       gobjs=resizebytes(gobjs, (objcount)*sizeof(*gobjs), (objcount+1)*sizeof(*gobjs));
       gobjs[objcount]=gobj;
