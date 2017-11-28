@@ -336,8 +336,6 @@ static int with_triggers(t_glist*cnv, t_fun_withobject fun) {
 }
 static int triggerize_triggers(t_glist*cnv) {
   /* cleanup [trigger] objects */
-  t_gobj*gobj = NULL;
-  const t_symbol*s_trigger=gensym("trigger");
   int count=0;
 
   /* nothing to do, if the selection is not exclusively [trigger] objects
