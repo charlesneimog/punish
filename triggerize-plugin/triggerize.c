@@ -103,6 +103,8 @@ static int has_fanout(t_object*obj) {
 }
 /* ------------------------- triggerize ---------------------------- */
 static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
+  /* avoid fanouts in [t] objects by adding additional outlets */
+
   int posX=obj->te_xpix;
   int posY=obj->te_ypix;
   t_atom*argv=binbuf_getvec(obj->te_binbuf);
@@ -112,12 +114,10 @@ static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   t_binbuf*b=0;
   t_object*stub=0;
 
-  /* avoid fanouts in [t] objects by adding additional outlets */
-
   /* check if we actually do have a fan out */
   if(!has_fanout(obj))return 0;
 
-  /* create a new trigger object, that hsa outlets for the fans */
+  /* create a new trigger object, that has outlets for the fans */
   b=binbuf_new();
   binbuf_addv(b, "ssii", gensym("#X"), gensym("obj"), posX, posY);
   binbuf_add(b, 1, argv);
@@ -159,10 +159,13 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
   int posY=obj->te_ypix+20;
   t_binbuf*b=binbuf_new();
   int didit=0;
+
+  /* if the object is a [trigger], we just insert new outlets */
   if(fanout_trigger_inplace && (s_trigger == obj->te_g.g_pd->c_name)) {
     return triggerize_fanout_inplace(x, obj);
   }
 
+  /* for other objects, we create a new [trigger a a] object and replace the fan-out with that */
   for(nout=0; nout<obj_nout; nout++) {
     t_outlet*out=0;
     t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
@@ -218,6 +221,8 @@ static int triggerize_fanouts(t_glist*cnv, int fanout_trigger_inplace) {
 }
 
 static int triggerize_line(t_glist*x) {
+  /* triggerize a single selected line, by inserting a [t a] object
+   * (or it's signal equivalen) */
   t_editor*ed=x->gl_editor;
   int src_obj, src_out, dst_obj ,dst_in;
   t_gobj *src = 0, *dst = 0;
@@ -306,6 +311,7 @@ static int triggerize_trigger(t_glist*cnv, t_object*obj) {
   return 1;
 }
 static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
+  /* cleanup [trigger] objects */
   t_gobj*gobj = NULL;
   const t_symbol*s_trigger=gensym("trigger");
   int count=0;
@@ -321,6 +327,9 @@ static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
       }
     }
   }
+  /*
+   * expand each (selected) trigger to the left
+   */
   for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
     t_object*obj=g2o(gobj);
     if(obj && glist_isselected(cnv, gobj)) {
@@ -336,9 +345,9 @@ static void canvas_do_triggerize(t_glist*cnv) {
   /*
    * selected msg-connection: insert [t a]
    * selected sig-connection: insert [pd nop~]
-   * selected [trigger]: if fan-outs, remove them
-   * selected [trigger]: if no fan-outs, add left-most "a" outlet
-   * selected objects: remove fan-outs
+   * selected [trigger]s with fan-outs: remove them (by inserting new outlets of the correct type)
+   * selected objects with fan-outs: remove fan-outs
+   * selected [trigger]: add left-most "a" outlet
    */
   if(triggerize_line(cnv))return;
   if(triggerize_fanouts(cnv, 1))return;
