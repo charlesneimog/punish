@@ -446,7 +446,7 @@ static t_glist*patcherize_makesub(t_canvas*cnv,
   s__X.s_thing = &cnv->gl_pd;
   s__N.s_thing = &pd_canvasmaker;
 
-  if(width<200) width=200;
+  if(width <200) width=200;
   if(height<100)height=100;
 
   if (!name || !*name)save2file=0;
