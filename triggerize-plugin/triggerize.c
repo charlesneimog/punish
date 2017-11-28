@@ -289,9 +289,58 @@ static int triggerize_line(t_glist*x) {
  bad:
   return 0;
 }
-static int minimize_trigger(t_glist*x, t_object*obj) {
+static int minimize_trigger(t_glist*cnv, t_object*obj) {
   /* remove all unused outlets from [trigger] */
-  return 0;
+  t_binbuf*b=binbuf_new();
+  t_atom*argv=binbuf_getvec(obj->te_binbuf);
+  t_object*stub=0;
+  int obj_nout=obj_noutlets(obj);
+  int nout;
+  int count = 0;
+
+  binbuf_addv(b, "ssii", gensym("#X"), gensym("obj"), obj->te_xpix, obj->te_ypix);
+  binbuf_add(b, 1, argv);
+  /* go through all the outlets, and add those that have connections */
+  for(nout = 0; nout < obj_nout; nout++) {
+    t_outlet*out=0;
+    t_outconnect*conn = obj_starttraverseoutlet(obj, &out, nout);
+    if(conn) {
+      binbuf_add(b, 1, argv + 1 + nout);
+    } else {
+      count++;
+    }
+  }
+  if(!count || count == obj_nout) {
+    /* either no outlet to delete or all: skip this object */
+    binbuf_free(b);
+    return 0;
+  }
+  /* create the replacement object (which only has outlets that are going to be connected) */
+  stub=triggerize_createobj(cnv, b);
+
+  /* no go through the original object's outlets, and duplicate the connection
+   * of each to the new object */
+  for(nout=0, count=0; nout<obj_nout; nout++) {
+    t_outlet*out=0;
+    t_outconnect*conn=obj_starttraverseoutlet(obj, &out, nout);
+    if(!conn)
+      /* nothing connected here; skip it */
+      continue;
+    /* repeat all connections of this outlet (should only be one) */
+    while(conn) {
+      int which;
+      t_object*dest=0;
+      t_inlet *in =0;
+      conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+      obj_disconnect(obj, nout, dest, which);
+      obj_connect(stub, count, dest, which);
+    }
+    count++;
+  }
+  binbuf_free(b);
+  dereconnect(cnv, obj, stub);
+  glist_delete(cnv, o2g(obj));
+  return 1;
 }
 static int expand_trigger(t_glist*cnv, t_object*obj) {
   /*
