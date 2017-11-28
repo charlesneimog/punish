@@ -319,6 +319,21 @@ static int expand_trigger(t_glist*cnv, t_object*obj) {
   glist_delete(cnv,o2g(obj));
   return 1;
 }
+typedef int (*t_fun_withobject)(t_glist*, t_object*);
+static int with_triggers(t_glist*cnv, t_fun_withobject fun) {
+  const t_symbol*s_trigger=gensym("trigger");
+  int count=0;
+  t_gobj*gobj = NULL;
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    t_object*obj=g2o(gobj);
+    if(obj && glist_isselected(cnv, gobj)) {
+      const t_symbol*c_name=obj->te_g.g_pd->c_name;
+      if((s_trigger == c_name) && fun(cnv, obj))
+        count++;
+    }
+  }
+  return count;
+}
 static int triggerize_triggers(t_glist*cnv) {
   /* cleanup [trigger] objects */
   t_gobj*gobj = NULL;
