@@ -151,7 +151,7 @@ static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   glist_delete(x, o2g(obj));
   return 1;
 }
-static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace) {
+static int triggerize_fanout(t_glist*x, t_object*obj) {
   const t_symbol*s_trigger=gensym("trigger");
   int obj_nout=obj_noutlets(obj);
   int nout;
@@ -161,7 +161,7 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
   int didit=0;
 
   /* if the object is a [trigger], we just insert new outlets */
-  if(fanout_trigger_inplace && (s_trigger == obj->te_g.g_pd->c_name)) {
+  if(s_trigger == obj->te_g.g_pd->c_name) {
     return triggerize_fanout_inplace(x, obj);
   }
 
@@ -209,12 +209,12 @@ static int triggerize_fanout(t_glist*x, t_object*obj, int fanout_trigger_inplace
   binbuf_free(b);
   return didit;
 }
-static int triggerize_fanouts(t_glist*cnv, int fanout_trigger_inplace) {
+static int triggerize_fanouts(t_glist*cnv) {
   t_gobj*gobj = NULL;
   int count=0;
   for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
     t_object*obj=g2o(gobj);
-    if(obj && glist_isselected(cnv, gobj) && triggerize_fanout(cnv, obj, fanout_trigger_inplace))
+    if(obj && glist_isselected(cnv, gobj) && triggerize_fanout(cnv, obj))
       count++;
   }
   return count;
@@ -254,8 +254,6 @@ static int triggerize_line(t_glist*x) {
 
   b=binbuf_new();
   if(obj_issignaloutlet(g2o(src), src_out)) {
-    //binbuf_addv(b,"ssii", gensym("#X"), gensym("obj"), posx, posy);
-    //binbuf_addv(b,"s", gensym("+~"));235 124 189 224
     binbuf_addv(b, "ssiiiisi;", gensym("#N"), gensym("canvas"), 200, 100, 190, 200, gensym("nop~"), 0);
     binbuf_addv(b, "ssiis;", gensym("#X"), gensym("obj"), 50, 70, gensym("inlet~"));
     binbuf_addv(b, "ssiis;", gensym("#X"), gensym("obj"), 50,140, gensym("outlet~"));
@@ -307,24 +305,21 @@ static int triggerize_trigger(t_glist*cnv, t_object*obj) {
   binbuf_free(b);
   dereconnect(cnv, obj, stub);
   glist_delete(cnv,o2g(obj));
-  //glist_select(cnv, o2g(stub));
   return 1;
 }
-static int triggerize_triggers(t_glist*cnv, int skip_if_nontriggers) {
+static int triggerize_triggers(t_glist*cnv) {
   /* cleanup [trigger] objects */
   t_gobj*gobj = NULL;
   const t_symbol*s_trigger=gensym("trigger");
   int count=0;
 
-  if(skip_if_nontriggers) {
-    /* if this is enabled, we refuse to do anything if the selection is not
-     * exclusively [trigger] objects
-     */
-    for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-      t_object*obj=g2o(gobj);
-      if(obj && glist_isselected(cnv, gobj) && (s_trigger != obj->te_g.g_pd->c_name)) {
-        return 0;
-      }
+  /* if this is enabled, we refuse to do anything if the selection is not
+   * exclusively [trigger] objects
+   */
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    t_object*obj=g2o(gobj);
+    if(obj && glist_isselected(cnv, gobj) && (s_trigger != obj->te_g.g_pd->c_name)) {
+      return 0;
     }
   }
   /*
@@ -350,8 +345,8 @@ static void canvas_do_triggerize(t_glist*cnv) {
    * selected [trigger]: add left-most "a" outlet
    */
   if(triggerize_line(cnv))return;
-  if(triggerize_fanouts(cnv, 1))return;
-  if(triggerize_triggers(cnv, 1))return;
+  if(triggerize_fanouts(cnv))return;
+  if(triggerize_triggers(cnv))return;
 }
 static void canvas_triggerize(t_glist*cnv) {
   int dspstate;
