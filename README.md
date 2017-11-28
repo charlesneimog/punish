@@ -20,6 +20,9 @@ turn selected objects into a subpatch (or abstraction)
 - expand [trigger] to the *left*
 - insert [trigger] into wires
 
+## [double-chord](doublechord-plugin)
+- duplicate connections between two multi-iolet objects
+
 # LICENSE
 
 each hack comes with its own license
