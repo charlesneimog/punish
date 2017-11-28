@@ -101,6 +101,18 @@ static int has_fanout(t_object*obj) {
   }
   return 0;
 }
+static int only_triggers_selected(t_glist*cnv) {
+  const t_symbol*s_trigger=gensym("trigger");
+  t_gobj*gobj = NULL;
+
+  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
+    t_object*obj=g2o(gobj);
+    if(obj && glist_isselected(cnv, gobj) && (s_trigger != obj->te_g.g_pd->c_name)) {
+      return 0;
+    }
+  }
+  return 1;
+}
 /* ------------------------- triggerize ---------------------------- */
 static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   /* avoid fanouts in [t] objects by adding additional outlets */
@@ -313,15 +325,11 @@ static int triggerize_triggers(t_glist*cnv) {
   const t_symbol*s_trigger=gensym("trigger");
   int count=0;
 
-  /* if this is enabled, we refuse to do anything if the selection is not
-   * exclusively [trigger] objects
+  /* nothing to do, if the selection is not exclusively [trigger] objects
    */
-  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    t_object*obj=g2o(gobj);
-    if(obj && glist_isselected(cnv, gobj) && (s_trigger != obj->te_g.g_pd->c_name)) {
-      return 0;
-    }
-  }
+  if(!only_triggers_selected(cnv))
+     return 0;
+
   /* TODO: here's the place to merge multiple connected triggers
    */
 
