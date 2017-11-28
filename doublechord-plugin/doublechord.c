@@ -36,6 +36,19 @@ static t_object* index2glist(const t_glist*glist, int index) {
     }
     return (t_object*)obj;
 }
+static int is_connected(t_object*src, int nsrc, const t_object*dst, const int ndst) {
+  t_outlet *out = 0;
+  t_outconnect*conn=obj_starttraverseoutlet(src, &out, nsrc);
+  while(conn) {
+    int which = 0;
+    t_inlet  *in  = 0;
+    t_object *dest  = 0;
+    conn=obj_nexttraverseoutlet(conn, &dest, &in, &which);
+    if ((dst == dest) && (ndst == which))
+      return 1;
+  }
+  return 0;
+}
 /* ------------------------- doublechord ---------------------------- */
 
 static void canvas_doublechord(t_canvas *x) {
@@ -45,6 +58,10 @@ static void canvas_doublechord(t_canvas *x) {
     int inno  = x->gl_editor->e_selectline_inno + 1;
     t_object*outobj = index2glist(x, x->gl_editor->e_selectline_index1);
     t_object*inobj  = index2glist(x, x->gl_editor->e_selectline_index2);
+    while(is_connected(outobj, outno, inobj, inno)) {
+      outno++;
+      inno++;
+    }
     if (!outobj || obj_noutlets(outobj) <= outno)
       return;
     if (!inobj  || obj_ninlets (inobj ) <= inno )
