@@ -288,7 +288,7 @@ static int triggerize_line(t_glist*x) {
  bad:
   return 0;
 }
-static int triggerize_trigger(t_glist*cnv, t_object*obj) {
+static int expand_trigger(t_glist*cnv, t_object*obj) {
   /* insert a first "a" outlet into the trigger */
   t_binbuf*b=binbuf_new();
   int argc=binbuf_getnatom(obj->te_binbuf);
@@ -340,7 +340,7 @@ static int triggerize_triggers(t_glist*cnv) {
     t_object*obj=g2o(gobj);
     if(obj && glist_isselected(cnv, gobj)) {
       const t_symbol*c_name=obj->te_g.g_pd->c_name;
-      if((s_trigger == c_name)&&triggerize_trigger(cnv, obj))
+      if((s_trigger == c_name)&&expand_trigger(cnv, obj))
         count++;
     }
   }
