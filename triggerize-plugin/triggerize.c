@@ -322,6 +322,9 @@ static int triggerize_triggers(t_glist*cnv) {
       return 0;
     }
   }
+  /* TODO: here's the place to merge multiple connected triggers
+   */
+
   /*
    * expand each (selected) trigger to the left
    */
@@ -342,7 +345,8 @@ static void canvas_do_triggerize(t_glist*cnv) {
    * selected sig-connection: insert [pd nop~]
    * selected [trigger]s with fan-outs: remove them (by inserting new outlets of the correct type)
    * selected objects with fan-outs: remove fan-outs
-   * selected [trigger]: add left-most "a" outlet
+   * selected [trigger]: remove unused outlets
+   * selected [trigger]: else, add left-most "a" outlet
    */
   if(triggerize_line(cnv))return;
   if(triggerize_fanouts(cnv))return;
