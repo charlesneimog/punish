@@ -351,14 +351,7 @@ static int triggerize_triggers(t_glist*cnv) {
   /*
    * expand each (selected) trigger to the left
    */
-  for(gobj=cnv->gl_list; gobj; gobj=gobj->g_next) {
-    t_object*obj=g2o(gobj);
-    if(obj && glist_isselected(cnv, gobj)) {
-      const t_symbol*c_name=obj->te_g.g_pd->c_name;
-      if((s_trigger == c_name)&&expand_trigger(cnv, obj))
-        count++;
-    }
-  }
+  count = with_triggers(cnv, expand_trigger);
   if(count)
     return count;
 
