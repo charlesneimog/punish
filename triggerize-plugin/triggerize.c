@@ -113,6 +113,7 @@ static int only_triggers_selected(t_glist*cnv) {
   }
   return 1;
 }
+
 /* ------------------------- triggerize ---------------------------- */
 static int triggerize_fanout_inplace(t_glist*x, t_object*obj) {
   /* avoid fanouts in [t] objects by adding additional outlets */
@@ -289,7 +290,9 @@ static int triggerize_line(t_glist*x) {
   return 0;
 }
 static int expand_trigger(t_glist*cnv, t_object*obj) {
-  /* insert a first "a" outlet into the trigger */
+  /*
+   * expand the trigger to the left, by inserting a first "a" outlet
+   */
   t_binbuf*b=binbuf_new();
   int argc=binbuf_getnatom(obj->te_binbuf);
   t_atom*argv=binbuf_getvec(obj->te_binbuf);
