@@ -1,0 +1,50 @@
+#N canvas 82 100 571 575 10;
+#X text 89 46 doublechord;
+#X text 89 57 ===========;
+#X text 25 88 an easy way to connect an object with many outlets and
+an object with many inlets.;
+#X text 30 150 usage:;
+#X text 111 152 1.) create two objects;
+#X text 111 168 2.) connect them;
+#X text 111 185 3.) select the *connection*;
+#X text 111 203 4.) press <Ctrl>-<d> (duplicate) to create a new connection
+right of the selected connection., f 43;
+#X text 111 247 5.) press <Ctrl>-<d> again to create more connections
+;
+#X text 83 285 Pd will stop creating new connections once you've reached
+the rightmost inlet resp. outlet.;
+#X text 83 315 It will also stop \, if the outlet cannot be connected
+to the inlet because they are incompatible (e.g. you cannot connect
+a signal-outlet with a non-signal inlet);
+#X text 84 360 If there's already a connection in place \, Pd will
+skip it and proceed to the right.;
+#N canvas 180 311 450 300 \$0-try-it-out 0;
+#X restore 136 460 pd \$0-try-it-out;
+#X text 268 461 <- try it!;
+#N canvas 202 208 969 430 try 0;
+#X obj 100 100 bng 20 250 50 0 \$0-try \$0-try empty 17 7 0 10 -262144
+-1 -1;
+#X obj 168 125 r \$0-try;
+#X obj 168 147 t b b;
+#X obj 168 241 s pd-\$0-try-it-out;
+#X obj 310 102 loadbang;
+#X msg 168 199 vis 1 \, editmode 1;
+#X msg 80 199 clear;
+#X obj 310 124 t b b;
+#X msg 337 150 editmode 1 \, vis 0;
+#X msg 310 183 clear \, obj 100 100 unpack 0 0 0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 \, obj 100 150 pack 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+0 0 \, connect 0 1 1 0 \, text 50 50 select the connection and click
+Ctrl-D (again).;
+#X connect 1 0 2 0;
+#X connect 2 0 5 0;
+#X connect 2 1 9 0;
+#X connect 4 0 7 0;
+#X connect 5 0 3 0;
+#X connect 6 0 3 0;
+#X connect 7 0 9 0;
+#X connect 7 1 8 0;
+#X connect 8 0 3 0;
+#X connect 9 0 3 0;
+#X coords 0 -1 1 1 20 20 2 100 100;
+#X restore 243 457 pd try;
