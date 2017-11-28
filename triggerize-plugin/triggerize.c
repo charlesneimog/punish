@@ -359,7 +359,11 @@ static int triggerize_triggers(t_glist*cnv) {
         count++;
     }
   }
-  return count;
+  if(count)
+    return count;
+
+  /* nothing more to do */
+  return 0;
 }
 
 static void canvas_do_triggerize(t_glist*cnv) {
