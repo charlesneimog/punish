@@ -42,6 +42,13 @@
 /* ------------------------- patcherize ---------------------------- */
 /* ------------ utilities ---------- */
 
+void update_minmax_i(int value, int*min_value, int*max_value) {
+  if(min_value && *min_value > value)
+    *min_value = value;
+  if(max_value && *max_value < value)
+    *max_value = value;
+}
+
 static t_gobj*o2g(t_object*obj) {
   return &(obj->te_g);
 }
@@ -574,8 +581,13 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
         continue;
       }
       if(obj) {
-	if(xmin>x)xmin=x;if(xmax<x)xmax=x;
-	if(ymin>y)ymin=y;if(ymax<y)ymax=y;
+        int dollarg=get_maxdollarg(obj);
+        int x=obj->te_xpix;
+        int y=obj->te_ypix;
+        xpos+=x;
+        ypos+=y;
+        update_minmax_i(x, &xmin, &xmax);
+        update_minmax_i(y, &ymin, &ymax);
 	if(dollarg>maxdollarg)maxdollarg=dollarg;
       }
       gobjs=resizebytes(gobjs, (objcount)*sizeof(*gobjs), (objcount+1)*sizeof(*gobjs));
