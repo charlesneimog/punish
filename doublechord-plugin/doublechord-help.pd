@@ -31,7 +31,7 @@ skip it and proceed to the right.;
 #X msg 168 199 vis 1 \, editmode 1;
 #X msg 80 199 clear;
 #X obj 310 124 t b b;
-#X msg 337 150 editmode 1 \, vis 0;
+#X msg 337 150 editmode 0 \, vis 0;
 #X msg 310 183 clear \, obj 100 100 unpack 0 0 0 0 0 0 0 0 0 0 0 0
 0 0 0 0 0 0 0 0 \, obj 100 150 pack 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 0 0 \, connect 0 1 1 0 \, text 50 50 select the connection and click
