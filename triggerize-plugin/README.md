@@ -51,7 +51,7 @@ found by the compiler), you can parameterize the build. Try this first:
 
 
 ## Installing
-Put both the externals (`triggerize.pd_linux` or similar) an dthe GUI plugin
+Put both the externals (`triggerize.pd_linux` or similar) and the GUI plugin
 (`triggerize-plugin.tcl`) into a directory `triggerize-plugin`, and put that
 into a place where Pd can find it.
 

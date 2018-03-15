@@ -36,7 +36,7 @@ found by the compiler), you can parameterize the build. Try this first:
 
 
 ## Installing
-Put both the externals (`patcherize.pd_linux` or similar) an dthe GUI plugin
+Put both the externals (`patcherize.pd_linux` or similar) and the GUI plugin
 (`patcherize-plugin.tcl`) into a directory `patcherize-plugin`, and put that
 into a place where Pd can find it.
 

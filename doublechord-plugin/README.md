@@ -29,7 +29,7 @@ TODO
 
      these instructions are generic and not necessarily correct
 
-Put both the externals (`doublechord.pd_linux` or similar) an dthe GUI plugin
+Put both the externals (`doublechord.pd_linux` or similar) and the GUI plugin
 (`doublechord-plugin.tcl`) into a directory `doublechord-plugin`, and put that
 into a place where Pd can find it.
 
