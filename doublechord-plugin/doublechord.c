@@ -84,9 +84,9 @@ void doublechord_setup(void)
 {
   t_gotfn dupfun = 0;
   if(NULL==canvas_class)return;
-  post("double-chord - duplicate patch chords");
   dupfun = zgetfn(&canvas_class, gensym("duplicate"));
   if((t_method)canvas_doublechord != (t_method)dupfun) {
+    post("double-chord - duplicate patch chords");
     class_addmethod(canvas_class, (t_method)dupfun, gensym("duplicate doublechord"), 0);
     class_addmethod(canvas_class, (t_method)canvas_doublechord, gensym("duplicate"), 0);
   }
