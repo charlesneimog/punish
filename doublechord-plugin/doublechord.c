@@ -90,19 +90,11 @@ static void canvas_deletechord(t_canvas*x, t_float fdirection) {
     int inidx = x->gl_editor->e_selectline_index2;
     t_object*outobj = index2glist(x, outidx);
     t_object*inobj  = index2glist(x, inidx);
-    #if 0
     SETFLOAT(ap+0, x->gl_editor->e_selectline_index1);
     SETFLOAT(ap+1, x->gl_editor->e_selectline_outno);
     SETFLOAT(ap+2, x->gl_editor->e_selectline_index2);
     SETFLOAT(ap+3, x->gl_editor->e_selectline_inno);
     pd_typedmess((t_pd*)x, gensym("disconnect"), 4, ap);
-    #else
-    //key 1 8 0
-    SETFLOAT(ap+0, 1);
-    SETFLOAT(ap+1, 8);
-    SETFLOAT(ap+2, 1);
-    pd_typedmess((t_pd*)x, gensym("key"), 3, ap);
-    #endif
     if(is_connected(outobj, outno, inobj, inno)) {
       t_outlet*out=0;
       t_outconnect*oc = obj_starttraverseoutlet(outobj, &out, outno);
