@@ -25,7 +25,7 @@
     - apt list --upgradable
   script:
     - make
-    - make install DESTDIR=$(pwd) pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
 .build:macos: &build_macos
   tags:
@@ -33,7 +33,7 @@
   stage: build
   script:
     - make
-    - make install DESTDIR=$(pwd) pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
 .build:w32: &build_w32
   stage: build
@@ -43,7 +43,7 @@
     IEMCI_CONFIGURATIONS: mingw32
   script:
     - make
-    - make install DESTDIR=$(pwd) pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
 .build:w64: &build_w64
   stage: build
@@ -53,7 +53,7 @@
     IEMCI_CONFIGURATIONS: mingw64
   script:
     - make
-    - make install DESTDIR=$(pwd) pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
 ###################################################
 ### the actual jobs: (linux,macos,windows)*(release,snapshot)
