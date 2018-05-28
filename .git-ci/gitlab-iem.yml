@@ -66,30 +66,30 @@
 ###################################################
 ### the actual jobs: (linux,macos,windows)*(release,snapshot)
 
-linux:
+Linux:
   <<: *build_linux
   <<: *release
-macOS:
+Darwin:
   <<: *build_macos
   <<: *release
-w32:
+W32:
   <<: *build_w32
   <<: *release
-w64:
+W64:
   <<: *build_w64
   <<: *release
 
 
-linux_snapshot:
+Linux_snapshot:
   <<: *build_linux
   <<: *snapshot
-macOS_snapshot:
+Darwin_snapshot:
   <<: *build_macos
   <<: *snapshot
-w32_snapshot:
+W32_snapshot:
   <<: *build_w32
   <<: *snapshot
-w64_snapshot:
+W64_snapshot:
   <<: *build_w64
   <<: *snapshot
 
