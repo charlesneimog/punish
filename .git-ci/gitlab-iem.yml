@@ -43,9 +43,9 @@
     IEMCI_CONFIGURATIONS: mingw32
   script:
     - wget -O Pd.zip http://msp.ucsd.edu/Software/pd-0.48-1.msw.zip
-    - mkdir -p "${PROGRAMFILES}/pd"
-    - unzip -q Pd.zip -d "${PROGRAMFILES}/pd"
-    - mv -v "${PROGRAMFILES}/pd"/*/* "${PROGRAMFILES}/pd"
+    - mkdir -p "${PROGRAMFILESX86}/pd"
+    - unzip -q Pd.zip -d "${PROGRAMFILESX86}/pd"
+    - mv -v "${PROGRAMFILESX86}/pd"/*/* "${PROGRAMFILESX86}/pd"
     - make
     - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
