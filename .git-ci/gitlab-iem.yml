@@ -43,9 +43,9 @@
     IEMCI_CONFIGURATIONS: mingw32
   script:
     - wget -O Pd.zip http://msp.ucsd.edu/Software/pd-0.48-1.msw.zip
-    - mkdir -p "${PROGRAMFILES}/Pd"
-    - unzip -q Pd.zip -d "${PROGRAMFILES}/Pd"
-    - mv "${PROGRAMFILES}/Pd"/* "${PROGRAMFILES}/Pd"
+    - mkdir -p "${PROGRAMFILES}/pd"
+    - unzip -q Pd.zip -d "${PROGRAMFILES}/pd"
+    - mv -v "${PROGRAMFILES}/pd"/*/* "${PROGRAMFILES}/pd"
     - make
     - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
@@ -57,9 +57,9 @@
     IEMCI_CONFIGURATIONS: mingw64
   script:
     - wget -O Pd.zip http://msp.ucsd.edu/Software/pd-0.48-1.windows.64bit.zip
-    - mkdir -p "${PROGRAMFILES}/Pd"
-    - unzip -q Pd.zip -d "${PROGRAMFILES}/Pd"
-    - mv "${PROGRAMFILES}/Pd"/* "${PROGRAMFILES}/Pd"
+    - mkdir -p "${PROGRAMFILES}/pd"
+    - unzip -q Pd.zip -d "${PROGRAMFILES}/pd"
+    - mv -v "${PROGRAMFILES}/pd"/*/* "${PROGRAMFILES}/pd"
     - make
     - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
