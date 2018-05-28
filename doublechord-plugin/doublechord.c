@@ -80,30 +80,6 @@ static void canvas_doublechord(t_canvas *x) {
   }
 }
 
-static void canvas_deletechord(t_canvas*x, t_float fdirection) {
-  if (x && x->gl_editor && x->gl_editor->e_selectedline) {
-    int direction = (int)fdirection;
-    t_atom ap[4];
-    int outno = x->gl_editor->e_selectline_outno + direction;
-    int inno  = x->gl_editor->e_selectline_inno + direction;
-    int outidx = x->gl_editor->e_selectline_index1;
-    int inidx = x->gl_editor->e_selectline_index2;
-    t_object*outobj = index2glist(x, outidx);
-    t_object*inobj  = index2glist(x, inidx);
-    SETFLOAT(ap+0, x->gl_editor->e_selectline_index1);
-    SETFLOAT(ap+1, x->gl_editor->e_selectline_outno);
-    SETFLOAT(ap+2, x->gl_editor->e_selectline_index2);
-    SETFLOAT(ap+3, x->gl_editor->e_selectline_inno);
-    pd_typedmess((t_pd*)x, gensym("disconnect"), 4, ap);
-    if(is_connected(outobj, outno, inobj, inno)) {
-      t_outlet*out=0;
-      t_outconnect*oc = obj_starttraverseoutlet(outobj, &out, outno);
-      glist_selectline(x, oc, outidx, outno, inidx, inno);
-    }
-  }
-
-}
-
 void doublechord_setup(void)
 {
   t_gotfn dupfun = 0;
@@ -113,11 +89,5 @@ void doublechord_setup(void)
     post("double-chord - duplicate patch chords");
     class_addmethod(canvas_class, (t_method)dupfun, gensym("duplicate doublechord"), 0);
     class_addmethod(canvas_class, (t_method)canvas_doublechord, gensym("duplicate"), 0);
-   }
-
-  dupfun = zgetfn(&canvas_class, gensym("deletechord"));
-  if((t_method)canvas_deletechord != (t_method)dupfun) {
-    post("delete-chord - remove multiple patch chords");
-    class_addmethod(canvas_class, (t_method)canvas_deletechord, gensym("deletechord"), A_FLOAT, 0);
   }
 }
