@@ -42,6 +42,8 @@
   variables:
     IEMCI_CONFIGURATIONS: mingw32
   script:
+    - wget -O Pd.zip http://msp.ucsd.edu/Software/pd-0.48-1.msw.zip
+    - unzip Pd.zip -d "${PROGRAMFILES}"
     - make
     - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
@@ -52,6 +54,8 @@
   variables:
     IEMCI_CONFIGURATIONS: mingw64
   script:
+    - wget -O Pd.zip http://msp.ucsd.edu/Software/pd-0.48-1.windows.64bit.zip
+    - unzip Pd.zip -d "${PROGRAMFILES}"
     - make
     - make install DESTDIR=$(pwd)/punish pkglibdir=/
 
