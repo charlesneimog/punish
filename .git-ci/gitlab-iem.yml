@@ -93,3 +93,12 @@ W64_snapshot:
   <<: *build_w64
   <<: *snapshot
 
+
+deken:
+  stage: deploy
+  script:
+    - echo "Deploying to stage server"
+    - find *
+  environment:
+    - name: deken
+    - url: https://puredata.info/
