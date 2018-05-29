@@ -103,7 +103,6 @@ deken:
   script:
     - for f in punish/*-plugin/*-help.pd; do cp "${f}" "${f%/*}/README.deken.pd"; done
     - for d in ./*-plugin/ punish/*-plugin/; do echo "${d}"; deken upload --version "${CI_COMMIT_TAG#v}" "${d}"; done
-    - find *
   artifacts:
     paths:
       - "*.dek"
