@@ -105,7 +105,7 @@ deken:
     - find *
   artifacts:
     paths:
-      - "*.dek*"
+      - "*.dek"
     expire_in: 1 day
 #  environment:
 #    name: deken
