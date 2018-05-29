@@ -102,7 +102,8 @@ deken:
     - apt-get update && apt-get --no-install-recommends -y install deken
   script:
     - for f in punish/*-plugin/*-help.pd; do cp "${f}" "${f%/*}/README.deken.pd"; done
-    - for d in ./*-plugin/ punish/*-plugin/; do echo "${d}"; deken upload --objects="" --version="${CI_COMMIT_TAG#v}" "${d}"; done
+    - for d in ./*-plugin/ punish/*-plugin/; do echo "${d}"; deken package --objects="" --version="${CI_COMMIT_TAG#v}" "${d}"; done
+    - deken upload ./*.dek
   artifacts:
     paths:
       - "*.dek"
