@@ -4,28 +4,27 @@
   except:
     - tags
   artifacts: &snapshot_artifacts
-    name: punish_${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}
+    name: punish_${CI_COMMIT_REF_NAME}_${CI_JOB_NAME%_*}
     paths:
-      - punish
+      - "punish_*"
     expire_in: 1 week
 
 .build:release: &release
   only:
     - tags
   artifacts: &release_artifacts
-    name: punish_${CI_COMMIT_REF_NAME}_${CI_JOB_NAME}
+    name: punish_${CI_COMMIT_REF_NAME}_${CI_JOB_NAME%_*}
     paths:
-      - punish
+      - "punish_*"
 
 .build:linux: &build_linux
   image: gcc
   stage: build
   before_script:
-    - apt update && apt -y install make puredata-dev
-    - apt list --upgradable
+    - apt-get update && apt-get install -y --no-install-recommends make puredata-dev
   script:
     - make
-    - make install DESTDIR=$(pwd)/punish pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish_${CI_JOB_NAME%_*} pkglibdir=/
 
 .build:macos: &build_macos
   tags:
@@ -33,7 +32,7 @@
   stage: build
   script:
     - make
-    - make install DESTDIR=$(pwd)/punish pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish_${CI_JOB_NAME%_*} pkglibdir=/
 
 .build:w32: &build_w32
   stage: build
@@ -47,7 +46,7 @@
     - unzip -q Pd.zip -d "${PROGRAMFILESX86}/pd"
     - mv -v "${PROGRAMFILESX86}/pd"/*/* "${PROGRAMFILESX86}/pd"
     - make
-    - make install DESTDIR=$(pwd)/punish pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish_${CI_JOB_NAME%_*} pkglibdir=/
 
 .build:w64: &build_w64
   stage: build
@@ -61,7 +60,7 @@
     - unzip -q Pd.zip -d "${PROGRAMFILES}/pd"
     - mv -v "${PROGRAMFILES}/pd"/*/* "${PROGRAMFILES}/pd"
     - make
-    - make install DESTDIR=$(pwd)/punish pkglibdir=/
+    - make install DESTDIR=$(pwd)/punish_${CI_JOB_NAME%_*} pkglibdir=/
 
 ###################################################
 ### the actual jobs: (linux,macos,windows)*(release,snapshot)
@@ -93,3 +92,21 @@ W64_snapshot:
   <<: *build_w64
   <<: *snapshot
 
+
+deken:
+  stage: deploy
+  image: debian:buster
+  variables:
+    DEKEN_ROOT: "yes"
+  before_script:
+    - apt-get update && apt-get --no-install-recommends -y install deken
+  script:
+    - for i in punish_*/*/; do echo "${i}"; deken package --version "${CI_COMMIT_REF_NAME}" "${i}"; done
+    - find *
+  artifacts:
+    paths:
+      - "*.dek"
+    expire_in: 1 day
+#  environment:
+#    name: deken
+#    url: https://puredata.info/
