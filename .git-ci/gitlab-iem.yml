@@ -100,5 +100,5 @@ deken:
     - echo "Deploying to stage server"
     - find *
   environment:
-    - name: deken
-    - url: https://puredata.info/
+    name: deken
+    url: https://puredata.info/
