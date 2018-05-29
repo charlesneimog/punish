@@ -101,7 +101,7 @@ deken:
   before_script:
     - apt-get update && apt-get --no-install-recommends -y install deken
   script:
-    - for i in ./*-plugin/ punish_*/*-plugin/; do echo "${i}"; deken package --version "${CI_COMMIT_REF_NAME}" "${i}"; done
+    - for i in ./*-plugin/ punish_*/*-plugin/; do echo "${i}"; deken upload --version "${CI_COMMIT_REF_NAME}" "${i}"; done
     - find *
   artifacts:
     paths:
