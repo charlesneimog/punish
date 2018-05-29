@@ -97,6 +97,8 @@ W64_snapshot:
 deken:
   stage: deploy
   image: debian:buster
+  variables:
+    DEKEN_ROOT: yes
   before_script:
     - apt update && apt -y install deken
   script:
