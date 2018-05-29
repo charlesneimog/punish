@@ -694,7 +694,10 @@ static void canvas_patcherize(t_glist*cnv, t_symbol*s) {
 
 void patcherize_setup(void)
 {
-  if(NULL==canvas_class)return;
+  if(NULL==canvas_class) {
+    verbose(10, "patcherize detected class_new() @ %p", class_new);
+    return;
+  }
   //iemguts_boilerplate("patcherize - turn objects into a subpatch", 0);
   post("patcherize - turn objects into a subpatch");
 
