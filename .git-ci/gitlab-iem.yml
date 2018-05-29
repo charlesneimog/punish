@@ -96,6 +96,8 @@ W64_snapshot:
 deken:
   stage: deploy
   image: debian:buster
+  only:
+    - tags
   variables:
     DEKEN_ROOT: "yes"
   before_script:
