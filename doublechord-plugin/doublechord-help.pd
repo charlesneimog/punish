@@ -1,4 +1,4 @@
-#N canvas 82 100 571 575 10;
+#N canvas 30 90 474 662 10;
 #X text 89 46 doublechord;
 #X text 89 57 ===========;
 #X text 25 88 an easy way to connect an object with many outlets and
@@ -19,6 +19,10 @@ a signal-outlet with a non-signal inlet);
 #X text 84 360 If there's already a connection in place \, Pd will
 skip it and proceed to the right.;
 #N canvas 180 311 450 300 \$0-try-it-out 0;
+#X obj 100 100 unpack 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0;
+#X obj 100 150 pack 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0;
+#X text 50 50 select the connection and click Ctrl-D (again).;
+#X connect 0 1 1 0;
 #X restore 136 460 pd \$0-try-it-out;
 #X text 268 461 <- try it!;
 #N canvas 202 208 969 430 try 0;
@@ -48,3 +52,11 @@ Ctrl-D (again).;
 #X connect 9 0 3 0;
 #X coords 0 -1 1 1 20 20 2 100 100;
 #X restore 243 457 pd try;
+#X text 18 544 installation instructions:;
+#X text 37 628 2.) Restart Pd;
+#X text 66 606 "Just say NO" \, if the plugin installer asks you to
+do so.;
+#X text 38 563 1.) put the doublechord-plugin/ folder somewhere in
+Pd's search path., f 69;
+#X text 37 586 1.1) DO NOT add the doublechord-plugin/ folder to the
+search path., f 66;
