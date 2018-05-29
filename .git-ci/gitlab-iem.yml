@@ -107,10 +107,3 @@ deken:
   environment:
     name: deken
     url: https://puredata.info/Members/${DEKEN_USERNAME}/software/punish/${CI_COMMIT_TAG}/
-  artifacts:
-    paths:
-      - "*.dek"
-    expire_in: 1 day
-#  environment:
-#    name: deken
-#    url: https://puredata.info/
