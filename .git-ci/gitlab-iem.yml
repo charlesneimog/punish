@@ -45,8 +45,8 @@
     - mkdir -p "${PROGRAMFILESX86}/pd"
     - unzip -q Pd.zip -d "${PROGRAMFILESX86}/pd"
     - mv -v "${PROGRAMFILESX86}/pd"/*/* "${PROGRAMFILESX86}/pd"
-    - make
-    - make install DESTDIR=$(pwd)/punish pkglibdir=/
+    - make extension=m_i386
+    - make install extension=m_i386 DESTDIR=$(pwd)/punish pkglibdir=/
 
 .build:w64: &build_w64
   stage: build
