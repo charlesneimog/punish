@@ -104,6 +104,9 @@ deken:
     - for f in punish/*-plugin/*-help.pd; do cp "${f}" "${f%/*}/README.deken.pd"; done
     - for d in ./*-plugin/ punish/*-plugin/; do echo "${d}"; deken package --objects="" --version="${CI_COMMIT_TAG#v}" "${d}"; done
     - deken upload --destination https://puredata.info/Members/%u/software/punish/%v/%p ./*.dek
+  environment:
+    name: deken
+    url: https://puredata.info/Members/${DEKEN_USERNAME}/software/punish/${CI_COMMIT_TAG}/
   artifacts:
     paths:
       - "*.dek"
