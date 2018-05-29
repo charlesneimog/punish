@@ -21,7 +21,7 @@
   image: gcc
   stage: build
   before_script:
-    - apt update && apt -y install make puredata-dev
+    - apt-get update && apt-get install -y --no-install-recommends make puredata-dev
   script:
     - make
     - make install DESTDIR=$(pwd)/punish_${CI_JOB_NAME%_*} pkglibdir=/
@@ -99,7 +99,7 @@ deken:
   variables:
     DEKEN_ROOT: "yes"
   before_script:
-    - apt update && apt -y install deken
+    - apt-get update && apt-get --no-install-recommends -y install deken
   script:
     - echo "Deploying to stage server"
     - find *
