@@ -267,7 +267,7 @@ static unsigned int object_getmaxdollar(t_object*obj, unsigned int intermediate)
       while(*s){
         if('$' == *s) {
           char*endptr=0;
-          long int v=strtol(s+1, &endptr, 10);
+          unsigned int v=(unsigned int)strtol(s+1, &endptr, 10);
           s=endptr;
           if(v>dollarg)dollarg=v;
         } else
