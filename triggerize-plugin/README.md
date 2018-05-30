@@ -59,7 +59,7 @@ into a place where Pd can find it.
 
 E.g.
 
-    $ ~/.local/lib/pd/extra/triggerize-plugin/
+    $ ls ~/.local/lib/pd/extra/triggerize-plugin/
     ~/.local/lib/pd/extra/triggerize-plugin/triggerize.pd_linux
     ~/.local/lib/pd/extra/triggerize-plugin/triggerize-plugin.tcl
 

@@ -44,7 +44,7 @@ into a place where Pd can find it.
 
 E.g.
 
-    $ ~/.local/lib/pd/extra/patcherize-plugin/
+    $ ls ~/.local/lib/pd/extra/patcherize-plugin/
     ~/.local/lib/pd/extra/patcherize-plugin/patcherize.pd_linux
     ~/.local/lib/pd/extra/patcherize-plugin/patcherize-plugin.tcl
 

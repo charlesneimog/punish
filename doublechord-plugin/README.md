@@ -37,7 +37,7 @@ into a place where Pd can find it.
 
 E.g.
 
-    $ ~/.local/lib/pd/extra/doublechord-plugin/
+    $ ls ~/.local/lib/pd/extra/doublechord-plugin/
     ~/.local/lib/pd/extra/doublechord-plugin/doublechord.pd_linux
     ~/.local/lib/pd/extra/doublechord-plugin/doublechord-plugin.tcl
 
