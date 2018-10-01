@@ -48,5 +48,8 @@ namespace eval ::iem::punish::triggerize:: {
     }
 }
 
-
-::iem::punish::triggerize::register
+if {[ expr $::PD_MAJOR_VERSION.$::PD_MINOR_VERSION < 0.49 ]} {
+    ::iem::punish::triggerize::register
+} {
+    ::pdwindow::debug "disabled iem::punish::triggerize on Pd>=0.49\n"
+}

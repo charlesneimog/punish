@@ -15,5 +15,8 @@ namespace eval ::iem::punish::doublechord:: {
     }
 }
 
-
-::iem::punish::doublechord::register
+if {[ expr $::PD_MAJOR_VERSION.$::PD_MINOR_VERSION < 0.49 ]} {
+    ::iem::punish::doublechord::register
+} {
+    ::pdwindow::debug "disabled iem::punish::doublechord on Pd>=0.49\n"
+}
