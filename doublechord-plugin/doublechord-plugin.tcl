@@ -11,7 +11,7 @@ namespace eval ::iem::punish::doublechord:: {
         set lib [string map {" " "\\ "} [file join $::current_plugin_loadpath doublechord]]
         pdsend "pd-_float_template declare -lib $lib"
 
-        pdtk_post "loaded iem::punish::doublechord-plugin\n"
+        ::pdwindow::post "loaded iem::punish::doublechord-plugin\n"
     }
 }
 

@@ -44,7 +44,7 @@ namespace eval ::iem::punish::triggerize:: {
         set lib [string map {" " "\\ "} [file join $::current_plugin_loadpath triggerize]]
         pdsend "pd-_float_template declare -lib $lib"
 
-        pdtk_post "loaded iem::punish::triggerize-plugin\n"
+        ::pdwindow::post "loaded iem::punish::triggerize-plugin\n"
     }
 }
 
