@@ -25,5 +25,5 @@ datadirs =
 
 # Include Makefile.pdlibbuilder from this directory,
 # or else from some user-defined folder
-PDLIBBUILDER_DIR=./
+PDLIBBUILDER_DIR=pd-lib-builder
 include $(PDLIBBUILDER_DIR)/Makefile.pdlibbuilder
