@@ -1,6 +1,6 @@
 # META helper plugin for triggerize-selection
 # META DESCRIPTION adds menu to tell the 'triggerize' library to doit
-# META AUTHOR IOhannes m zmölnig <zmoelnig@umlaeute.mur.at>
+# META AUTHOR IOhannes m zmÃ¶lnig <zmoelnig@umlaeute.mur.at>
 # META VERSION 0.1
 
 package require pdwindow 0.1
