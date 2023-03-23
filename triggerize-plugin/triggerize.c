@@ -453,7 +453,7 @@ void triggerize_setup(void)
   int major, minor, bugfix;
   sys_getversion(&major, &minor, &bugfix);
   if((major>0 || minor >= 49)) {
-    error("triggerize built into Pd>=0.49, not enabling iem::punish::triggerize");
+    pd_error(0, "triggerize built into Pd>=0.49, not enabling iem::punish::triggerize");
     return;
   }
   if(NULL==canvas_class) {

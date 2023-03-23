@@ -86,7 +86,7 @@ void doublechord_setup(void)
   int major, minor, bugfix;
   sys_getversion(&major, &minor, &bugfix);
   if((major>0 || minor >= 49)) {
-    error("double-chord built into Pd>=0.49, not enabling iem::punish::doublechord");
+    pd_error(0, "double-chord built into Pd>=0.49, not enabling iem::punish::doublechord");
     return;
   }
   if(NULL==canvas_class) {
