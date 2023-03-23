@@ -16,7 +16,7 @@
 #X msg 188 176 init;
 #X obj 136 198 route select patcherize init;
 #X obj 188 154 loadbang;
-#X msg 136 308 0 \, 1 \, 2;
+#X msg 136 308 1 \, 2;
 #X obj 136 330 + 8;
 #X connect 0 0 13 0;
 #X connect 2 0 1 0;
