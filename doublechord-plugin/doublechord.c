@@ -90,7 +90,7 @@ void doublechord_setup(void)
     return;
   }
   if(NULL==canvas_class) {
-    verbose(10, "double-chord detected class_new() @ %p", class_new);
+    logpost(0, PD_VERBOSE, "double-chord detected class_new() @ %p", class_new);
     return;
   }
   dupfun = zgetfn(&canvas_class, gensym("duplicate"));

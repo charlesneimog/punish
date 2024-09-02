@@ -457,7 +457,7 @@ void triggerize_setup(void)
     return;
   }
   if(NULL==canvas_class) {
-    verbose(10, "triggerize detected class_new() @ %p", class_new);
+    logpost(0, PD_VERBOSE, "triggerize detected class_new() @ %p", class_new);
     return;
   }
   post("triggerize - insert [trigger] ad lib.");
